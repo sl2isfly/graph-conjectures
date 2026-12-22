@@ -1,0 +1,89 @@
+# graph-conjectures
+
+Proofs and counterexamples for a few graph theory conjectures, found by an AI that was told to burn tokens, and checked by
+[Lean 4](https://lean-lang.org).
+
+The human contribution to the mathematics consisted of messages like "ㄱㄱ" (Korean for "go go") and
+"keep going until the tokens are gone". Everything else (choice of the problems, proofs, Lean code, notes) was
+produced by Claude (Anthropic) on 22 December 2026. **No mathematician has reviewed any of this.** What stands behind
+the results marked with ✅ is the Lean kernel, not a person.
+
+## What is in here
+
+| Statement | Status before | Here | Lean |
+| --- | --- | --- | --- |
+| **Bound 44** of Brankov, Hansen and Stevanović (2006): `μ ≤ max 2 + √(2((dᵢ−1)² + (dⱼ−1)² + mᵢmⱼ − dᵢdⱼ))` over the edges `ij`, for the largest Laplacian eigenvalue `μ` of a graph | open in June 2026 ([arXiv:2606.14550](https://arxiv.org/abs/2606.14550)); computer-assisted proof by J. J. Gebendorfer, submitted for review on 29 October 2026 (see below) | **independent proof** | ✅ `Bound44.bound44` |
+| **Bound 46** of the same list: `μ ≤ max 2 + √(2(dᵢ²+dⱼ²) − 16dᵢdⱼ/(mᵢ+mⱼ) + 4)` | open in June 2026; computer-assisted proof by J. J. Gebendorfer, submitted for review on 4 November 2026 (see below) | **independent proof** | ✅ `Bound46.bound46` |
+| **Row 36** of Table 1 of T. Cazenave, [arXiv:2611.03879](https://arxiv.org/abs/2611.03879): `rad ≤ R + max (√τᵥ)^(1/4)` with the Randić index `R` and `τᵥ = dᵥ/(n−dᵥ)` | listed there as a conjecture that resisted | **false**: the counterexamples are exactly the paths with an even number `n ≥ 681 837 570` of vertices | ✅ `Row36.counterexample`, `Row36.row36_iff` |
+| **Row 11** of the same table: `rad ≤ 1 + R − log λ₁`, from the stronger `R ≥ rad + √Δ − 3/2` | listed there as a conjecture that resisted | **proved** | ✅ `RandicRadius.row11`, `RandicRadius.randic_ge_radius` |
+| `R ≥ diam/2 + √Δ − 1` for connected graphs with maximum degree `Δ` (equality for stars and paths); **row 22** of the table, `diam ≤ 2R − log λ₁`, follows | row 22 **already settled by others** (see below); the inequality with `√Δ` was not found in the sources that were checked | **proved** | ✅ `RandicRadius.randic_ge_dist`, `RandicRadius.row22` |
+| **Conjectures 7.1 and 7.2** of Tamura, Palacios and Petojević, [arXiv:2612.03860](https://arxiv.org/abs/2612.03860): among all trees with `n` vertices the path maximises the hitting time asymmetry index | **already proved by others** (see below) | another proof | ✅ `TreePath.conjecture_7_1_iff`, `TreePath.conjecture_7_2` |
+| **Rows 1 and 24** of Cazenave's table | **already proved by others** (see below) | another proof in `notes/second_eigenvalue.pdf` | no |
+
+"Status before" is what searches on 22 December 2026 showed. For rows 11 and 36 no earlier solution turned up, and for Bounds 44 and 46 no
+earlier *Lean* proof, but the searches were not exhaustive (the first ones missed Gebendorfer's proof of Bound 46). If you
+know an earlier one, please open an issue.
+
+## Checking the proofs
+
+```
+lake exe cache get
+lake build
+```
+
+(Lean 4.37.1 and Mathlib 4.37.1 are fetched by [elan](https://github.com/leanprover/elan) and Lake.) At the end of each main file
+`#print axioms` shows the axioms that were used: only the standard ones, `propext`, `Classical.choice` and `Quot.sound`. There is
+no `sorry` and no `native_decide`; the finite computations in the proofs of Bounds 44 and 46 run in the kernel (`decide +kernel`).
+The compiled proofs were also accepted by `leanchecker` and by the independent checker [nanoda](https://github.com/ammkrn/nanoda_lib).
+
+Lean only guarantees that the *stated* theorems are true. Whether they say what the papers say has to be checked by reading
+the statements:
+
+* `GraphConjectures/Bound44/Main.lean` and `GraphConjectures/Bound46/Main.lean`: `avgDeg`, `W`, `bound44`, `bound46`. For every finite simple graph with an edge
+  and every eigenvalue `μ` of Mathlib's `SimpleGraph.lapMatrix` there is an edge `ij` with `0 ≤ W i j` and `μ ≤ 2 + √(W i j)`; each file has its own `W`.
+* `GraphConjectures/Basic.lean`, `GraphConjectures/Row36.lean` and `GraphConjectures/Row36Iff.lean`: `randic`, `temperature`, `counterexample`, `row36_false`,
+  `row36_iff`. For `m ≥ 340 918 785` the path with `2m` vertices is connected and `R + (√τᵥ)^(1/4) < rad` for *every* vertex `v`; no other connected graph
+  with at least two vertices has this property.
+* `GraphConjectures/RandicRadius/Main.lean`: `randic_ge_radius`, `randic_ge_dist`, `row11`, `row22`, `radius_lt_randic`. For every connected graph with at least two
+  vertices and every vertex `x`: `rad + √dₓ − 3/2 ≤ R` and `d(a,b)/2 + √dₓ − 1 ≤ R`; rows 11 and 22 hold for every positive eigenvalue of Mathlib's `SimpleGraph.adjMatrix`.
+* `GraphConjectures/TreePath/Main.lean` and `Unique.lean`: `Tr`, `spread`, `IsHittingTime`, `conjecture_7_2`, `conjecture_7_1_iff`. Hitting times are
+  defined by their linear equations `H v v = 0`, `H u v = 1 + average of H w v over the neighbours w of u`.
+
+## Notes
+
+Human-readable versions of the proofs:
+
+* `notes/bound44.pdf` (7 pages), the proof that was formalised; the 71 polynomial inequalities behind it were found by linear programming, and
+  their certificates are written out in `GraphConjectures/Bound44/Poly*.lean`,
+* `notes/bound46.pdf` (4 pages), the proof that was formalised,
+* `notes/tree_path.pdf` (4 pages), the proof that was formalised,
+* `notes/randic_radius.pdf` (7 pages), rows 11, 22 and 36, the proof that was formalised,
+* `notes/second_eigenvalue.pdf`: rows 1 and 24, *not* verified in Lean.
+
+## Earlier work by others
+
+* Bounds 44 and 46: Jonas J. Gebendorfer, *A Signless-Laplacian Bound from Edge Degree Moments* (29 October 2026) and *A Degree-Moment Bound for the Signless Laplacian: A
+  Computer-Assisted Proof of Bound 46* (4 November 2026), attached to the issues [#7282](https://github.com/google-deepmind/formal-conjectures/issues/7282) and
+  [#7808](https://github.com/google-deepmind/formal-conjectures/issues/7808) of formal-conjectures. Written proofs with exact certificates checked by Python programs, submitted for
+  review, not formalised in a proof assistant. He came first. His manuscripts were found only after the proofs here were finished and were not used.
+* Tree path conjectures: *Paths maximize all extreme transmission-sum differences in trees*, [Zenodo 25027836](https://zenodo.org/records/25027836);
+  R. Zhang, *Extreme transmission differences and hitting-time asymmetry in trees*, [doi:10.5281/zenodo.25422083](https://doi.org/10.5281/zenodo.25422083); a Lean proof of
+  Conjecture 7.2 in [the-omega-institute/trureturing](https://github.com/the-omega-institute/trureturing). They came first.
+* Rows 1 and 24 of Cazenave's table: Zenodo records [25125447](https://zenodo.org/records/25125447) and [25121224](https://zenodo.org/records/25121224). They came first, too.
+* Row 22 (`diam ≤ 2R − log λ₁`): [Zenodo 25144150](https://zenodo.org/records/25144150). First again.
+* `R ≥ rad` for all connected graphs except even paths: A. Ilić, [arXiv:2612.21083](https://arxiv.org/abs/2612.21083) (December 2026). `RandicRadius.radius_lt_randic` is another proof of the main case.
+
+## 한국어 요약
+
+토큰을 태우려고 AI(Claude)한테 "ㄱㄱ"만 했더니 나온 결과물입니다. 문제 고르기, 증명, Lean 코드, 문서까지 전부 AI가 썼고, 수학자가 검토한 적은 없습니다.
+
+* **44번, 46번 추측** (Brankov–Hansen–Stevanović, 2006): 증명, Lean 검증 완료. 단, Jonas J. Gebendorfer가 먼저 컴퓨터 보조 증명을 냈습니다(44번 2026-10-29, 46번 2026-11-04, 파이썬 검증, 검토 대기 중).
+  여기 있는 건 그걸 모르는 상태에서 따로 찾은 증명이고, Lean으로 검증된 증명은 찾아본 범위에서는 다른 게 없었습니다.
+* **36번 추측** (Cazenave 표 1): 틀렸음, Lean 검증 완료. 꼭짓점 수가 짝수이고 681,837,570개 이상인 경로가 반례이고, 그 밖의 반례는 없습니다.
+* **11번 추측** (Cazenave 표 1): 증명, Lean 검증 완료
+* **트리 경로 추측** (Tamura–Palacios–Petojević): 다른 사람들이 먼저 증명했습니다. 여기 있는 건 다른 방식의 증명이고 Lean 검증 완료입니다.
+* **1번, 22번, 24번** (Cazenave 표 1): 역시 다른 사람들이 먼저 증명했습니다.
+
+## Licence
+
+Apache 2.0, like Mathlib (see `LICENSE`).

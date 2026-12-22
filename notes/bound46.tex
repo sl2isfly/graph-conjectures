@@ -1,0 +1,137 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=27mm]{geometry}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\title{A proof of Bound 46 of Brankov, Hansen and Stevanovi\'c\\ for the Laplacian spectral radius}
+\author{Draft note, 22 December 2026 (second version, verified in Lean~4)}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Brankov, Hansen and Stevanovi\'c (2006) listed 68 conjectured upper bounds for the largest Laplacian eigenvalue $\mu(G)$ of a graph in terms of the vertex degrees $d_i$ and the average neighbour degrees $m_i$. According to Damnjanovi\'c, Ha and Stevanovi\'c (arXiv:2606.14550) only Bounds 44 and 46 of the list were still undecided in June 2026. We prove Bound 46,
+\[
+\mu(G)\;\le\;\max_{ij\in E(G)}\;2+\sqrt{\,2(d_i^2+d_j^2)-\frac{16\,d_id_j}{m_i+m_j}+4\,} .
+\]
+The proof is a maximum principle with the weights $d_v+c$, where the shift $c$ depends on the spectral radius, and a small finite check. The complete proof, including the finite check, has been verified in Lean~4 with Mathlib. An earlier computer-assisted proof by J.~J.~Gebendorfer (November 2026) came to our attention only afterwards; see the last section.
+\end{abstract}
+
+\section{Statement}
+Graphs are finite and simple. For a vertex $v$ let $d_v$ be its degree, $S_v=\sum_{z\sim v}d_z$ and, if $d_v>0$, $m_v=S_v/d_v$. For an edge $ij$ put
+\[
+W_{ij}=2(d_i^2+d_j^2)-\frac{16\,d_id_j}{m_i+m_j}+4 .
+\]
+
+\begin{theorem}\label{main}
+Let $q$ be a real number with $q\ge d_v+1$ for all vertices $v$ of $G$, and let $y\ge0$ be a non-zero vector with
+\begin{equation}\label{sub}
+(q-d_v)\,y_v\le\sum_{w\sim v}y_w\qquad\text{for all }v .
+\end{equation}
+Then there is an edge $ij$ with $W_{ij}\ge(q-2)^2$.
+\end{theorem}
+\begin{corollary}
+Let $G$ have at least one edge. For every eigenvalue $\mu$ of the Laplacian matrix of $G$ there is an edge $ij$ with $W_{ij}\ge0$ and $\mu\le2+\sqrt{W_{ij}}$. The same holds for every eigenvalue of the signless Laplacian matrix.
+\end{corollary}
+\begin{proof}
+Let $\Delta\ge1$ be the maximum degree and $z$ an eigenvector. From $\mu z_v=d_vz_v\mp\sum_{w\sim v}z_w$ we get $(\mu-d_v)|z_v|\le\sum_{w\sim v}|z_w|$. If $\mu\ge\Delta+1$, use Theorem~\ref{main} for $q=\mu$ and $y=|z|$. If $\mu<\Delta+1$, use it for $q=\Delta+1$ and the vector $y$ with $y_u=\Delta$ for one vertex $u$ of degree $\Delta$, $y_w=1$ for the neighbours $w$ of $u$ and $y_w=0$ otherwise, which satisfies \eqref{sub}. In both cases $q\ge2$, so $\mu\le q\le2+\sqrt{W_{ij}}$.
+\end{proof}
+
+\section{Set-up}
+Suppose that the theorem is false, that is $W_{ij}<(q-2)^2$ for every edge $ij$. With $H(s,t)=2s^2+2t^2-q^2+4q$ this means
+\begin{equation}\label{E}
+(m_i+m_j)\,H(d_i,d_j)<16\,d_id_j\qquad\text{for every edge }ij .
+\end{equation}
+By \eqref{sub}, $y_v=0$ if $d_v=0$; so $q\ge2$. Choose a number $c$ with $-1<c\le0$ (depending on $q$, see below), and let $u$ be a vertex with $y_u>0$ for which $y_u/(d_u+c)$ is maximal. We may scale $y$ such that $y_u=d_u+c$. Let $x=d_u$ and $M=S_u$. Then $y_v\le d_v+c$ for every $v$ with $d_v\ge1$. For a neighbour $w$ of $u$ with $d_w=D$ and $S_w=S$ we have
+\begin{gather}
+y_w\le D+c,\qquad (q-D)\,y_w\le\sum_{z\sim w}(d_z+c)=S+cD,\label{yw}\\
+\Bigl(\frac Mx+\frac SD\Bigr)H(x,D)<16xD,\qquad x+D-1\le S\le x+(D-1)\Delta,\label{S}
+\end{gather}
+and \eqref{sub} for $u$ is
+\begin{equation}\label{T}
+\sum_{w\sim u}y_w\ge(q-x)(x+c).
+\end{equation}
+Note that $M$ is the sum of the degrees $D$ of the neighbours of $u$, and that $M$, $D$ and $S$ are integers.
+
+\section{Small \texorpdfstring{$q$}{q}: \texorpdfstring{$2\le q\le\frac72$}{2 <= q <= 7/2}}
+All degrees are at most $2$. An edge $ij$ with $d_i=1$, $d_j=2$ is impossible: $m_i=2$, $m_j\ge1$, $H(1,2)=14-(q-2)^2\ge\frac{47}4$, and $3\cdot\frac{47}4>32$. So all neighbours of a vertex of degree $2$ have degree $2$; then $m_i=m_j=2$ for an edge $ij$ between two such vertices, and \eqref{E} gives $4(20-(q-2)^2)<64$, i.e.\ $q>4$. So all edges join two vertices of degree $1$. With $c=0$ we get from \eqref{T} $q-1\le1$, so $q=2$; but \eqref{E} for such an edge is $2(8-(q-2)^2)<16$, a contradiction.
+
+\section{Large \texorpdfstring{$q$}{q}: \texorpdfstring{$q>8$}{q > 8}}
+Here $c=0$. Let $a=q-x\ge1$. By \eqref{T} and $y_w\le d_w$ we have $M\ge ax$, i.e.\ $m_u\ge a$.
+
+\paragraph{The case $qa\ge8x$ (in particular $x\le4$).} We show $y_w<a$ for every neighbour $w$ of $u$, which contradicts \eqref{T}. If $D<a$, this is clear. Let $D\ge a$. Then $x+D\ge q$ and $H(x,D)\ge(x+D)^2-q^2+4q>0$. By \eqref{S} and $m_u\ge a$, $S<D\bigl(\frac{16xD}{H(x,D)}-a\bigr)$, and this is at most $a(q-D)$ because
+\[
+aq\,H(x,D)-16xD^2=(2aq-16x)(D^2-a^2)+a(q+4)(x-a)^2\ge0 .
+\]
+So $(q-D)y_w\le S<a(q-D)$.
+
+\paragraph{The case $qa<8x$, $x\ge14$.} Let $w$ be a neighbour of $u$ of smallest degree $g$. Then $m_u\ge g$ and $S_w\ge x+g-1$. If we show
+\begin{equation}\label{g}
+(g^2+g+x-1)\,H(x,g)\ge16xg^2 ,
+\end{equation}
+then $H(x,g)>0$ and $\bigl(g+\frac{x+g-1}g\bigr)H(x,g)\ge16xg$, against \eqref{S}. We have $q<x+8$. If $x\ge28$, then $H(x,g)\ge2g^2+2x^2-(x+8)^2+4(x+8)\ge2g^2+14x$, and \eqref{g} follows since $g+x-1\ge x$. For $14\le x\le27$ and $1\le g\le x+7$, \eqref{g} is checked for the upper end $q=\frac12(x+\sqrt{x^2+32x})$ of the range of $q$ (rounded up to a multiple of $\frac1{1024}$); $H$ decreases with $q$.
+
+\paragraph{The case $qa<8x$, $5\le x\le13$.} This is a part of the finite check.
+
+\section{The finite check}
+It remains to treat $\frac72<q\le8$ (all $x$) and $q>8$, $5\le x\le13$, $q(q-x)<8x$. The range of $q$ is divided into intervals $(q_1,q_2]$, and in each of them $c$ is constant. Fix such an interval, $x$ and $M$; put $A=(q_1-x)(x+c)$, $\Delta_2=\lfloor q_2-1\rfloor\ge\Delta$, and let $H_2$ be $H(x,D)$ with $q_2$ in place of $q$, so that $H\ge H_2$. By \eqref{S} a neighbour of $u$ of degree $D$ has
+\[
+S\le S_D:=x+(D-1)\Delta_2,\qquad\text{and}\qquad S<D\Bigl(\frac{16xD}{H_2}-\frac Mx\Bigr)\ \text{ if }H_2>0 ;
+\]
+in the second case replace $S_D$ by the largest integer that satisfies both conditions. If $S_D<x+D-1$, the degree $D$ is impossible. Otherwise, by \eqref{yw}, $y_w\le b_D:=\min\bigl\{D+c,\ (S_D+cD)/\max(q_1-D,1)\bigr\}$. \emph{If there is a number $\beta$ with}
+\begin{equation}\label{beta}
+x\,b_D\le A+\beta\,(xD-M)\qquad\text{for all possible }D\in\{1,\dots,\Delta_2\},
+\end{equation}
+\emph{then} summation over the $x$ neighbours of $u$ (whose degrees add up to $M$) gives $\sum_{w\sim u}y_w\le A<(q-x)(x+c)$, against \eqref{T}. So it suffices to find such a $\beta$ for every $M\in\{x,\dots,x\Delta_2\}$. In all cases one of the $15$ numbers
+\[
+16\beta\in\{0,4,8,10,12,14,16,17,18,20,24,32,48,64,80\}
+\]
+works, for the $24+29$ intervals in Table~\ref{tab}. This is an integer computation with about $57\,500$ combinations of interval, $x$, $M$, $\beta$ and $D$.\qed
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}l@{}}
+\toprule
+$\frac72<q\le8$, all $x$; entries $1024\,q_1,\ 1024\,q_2,\ -100\,c$\\
+\midrule
+3584, 4096, 86;\; 4096, 4509, 75;\; 4509, 4556, 0;\; 4556, 4749, 56;\; 4749, 4916, 0;\; 4916, 5119, 66;\\
+5119, 5192, 61;\; 5192, 5370, 70;\; 5370, 5474, 0;\; 5474, 5719, 68;\; 5719, 5933, 73;\; 5933, 6092, 49;\\
+6092, 6144, 17;\; 6144, 6392, 50;\; 6392, 6582, 32;\; 6582, 6791, 19;\; 6791, 6988, 40;\; 6988, 7188, 56;\\
+7188, 7384, 44;\; 7384, 7578, 49;\; 7578, 7788, 25;\; 7788, 8007, 44;\; 8007, 8103, 0;\; 8103, 8192, 0\\
+\midrule
+$q>8$, $c=0$; entries $x$: end points of the consecutive intervals, times 1024\\
+\midrule
+5: 8192, 8547, 8818, 9081, 9247, 9441, 9736\qquad 6: 8192, 8993, 9623, 10194, 10590, 10944\\
+7: 8192, 10105, 11062, 11781, 12309\qquad 8: 8704, 11415, 12713, 13552\\
+9: 9728, 12865, 14400, 15280\qquad 10: 10752, 14387, 16113\qquad 11: 11776, 15808, 17722\\
+12: 12800, 17279, 19309\qquad 13: 13824, 18707, 20898\\
+\bottomrule
+\end{tabular}
+\caption{The intervals of the finite check. For $x\ge8$ note that $q\ge x+1$.}\label{tab}
+\end{table}
+
+\section*{Verification, provenance, literature}
+\textbf{Lean.} The corollary for the Laplacian matrix is the theorem \texttt{Bound46.bound46} of the accompanying Lean~4 project (Lean 4.37.1, Mathlib 4.37.1), and Theorem~\ref{main} is \texttt{exists\_edge\_of\_sub} in the same namespace. The finite check is evaluated by the kernel of Lean (\texttt{decide +kernel}, not \texttt{native\_decide}). The proof uses only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. It was also accepted by the independent checker \texttt{nanoda}.
+
+\textbf{Equality.} For connected $G$ equality in Bound~46 holds exactly for regular bipartite graphs. This was shown in the first version of this note by a longer argument (with $c=0$ and a larger finite check); that part is \emph{not} covered by the Lean verification.
+
+\textbf{Provenance.} Proof, program and formalisation were produced by an AI system (Claude, Anthropic) on 22 December 2026 at the request of a user who wanted to use up his tokens. No mathematician has refereed the text; the statement that was checked by Lean can be read in the file \texttt{Bound46/Main.lean}.
+
+\textbf{Literature.} In June 2026 Bounds 44 and 46 were the only undecided bounds of the list according to \cite{DHS}. On 4 November 2026 a computer-assisted proof of Bound 46 by J.~J.~Gebendorfer was submitted for review \cite{Geb}; according to its description it uses the maximum of $x_i/d_i$ for the Perron vector, excludes maximum degree at least 30 by an estimate and treats the remaining degrees by an exact interval certificate with 59\,061 intervals, checked by Python programs. We learned of it only after this note had been written and verified and have not used it. The two proofs are therefore independent; his has priority. We found no earlier verification of Bound~46 in a proof assistant, but the searches were not exhaustive. A proof of Bound~44 is given in the companion note \texttt{bound44.pdf}.
+
+\begin{thebibliography}{9}
+\bibitem{BHS} V. Brankov, P. Hansen, D. Stevanovi\'c, Automated conjectures on upper bounds for the largest Laplacian eigenvalue of graphs,
+\emph{Linear Algebra Appl.} 414 (2006) 407--424.
+\bibitem{DHS} I. Damnjanovi\'c, T. Ha, D. Stevanovi\'c, Upper bounds for the Laplacian spectral radius: Proofs and counterexamples, arXiv:2606.14550 (2026).
+\bibitem{Geb} J. J. Gebendorfer, A degree-moment bound for the signless Laplacian: a computer-assisted proof of Bound 46, manuscript, 4 November 2026, attached to \url{https://github.com/google-deepmind/formal-conjectures/issues/7808}.
+\end{thebibliography}
+\end{document}

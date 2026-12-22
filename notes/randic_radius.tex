@@ -1,0 +1,256 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=26mm]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\diam}{diam}
+\newcommand{\hf}{\tfrac12}
+\title{The Randi\'c index, the maximum degree, and the radius of a graph}
+\author{Draft note, 22 December 2026 (third version, verified in Lean~4)}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+Let $R(G)=\sum_{uv\in E}(d_ud_v)^{-1/2}$ be the Randi\'c index of a connected graph $G$ with maximum degree $\Delta$. We prove
+\[
+R(G)\ \ge\ \rad(G)+\sqrt\Delta-\tfrac32 ,\qquad\qquad R(G)\ \ge\ \tfrac12\diam(G)+\sqrt\Delta-1 .
+\]
+The second bound is attained by all stars and paths with at least three vertices; for $\Delta\ge3$ it improves the bound $\frac12\diam(G)+\sqrt2-1$ of Yang and Lu. The first one gives $R(G)>\rad(G)+0.23$ if $\Delta\ge3$, and so another proof of the inequality $R\ge\rad$ that Ili\'c proved in December 2026 for all connected graphs except paths with an even number $n\ge4$ of vertices. Two entries of Cazenave's table of machine-generated conjectures follow: $\rad\le1+R-\log\lambda_1$ (row 11) and $\diam\le2R-\log\lambda_1$ (row 22, already settled by others). A third entry, $\rad\le R+\max_v\sqrt[8]{\tau_v}$ with $\tau_v=d_v/(n-d_v)$ (row 36), is false: its counterexamples are exactly the paths with an even number $n\ge681\,837\,570$ of vertices. The two inequalities, rows 11 and 22, and the list of all counterexamples to row 36 have been verified in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Results}
+All graphs are finite and simple. In the proof we delete edges and keep the vertices; therefore \emph{isolated vertices are always ignored}: a graph is called connected if any two vertices of positive degree are joined by a path. A \emph{centre} of a graph $H$ is a vertex of positive degree or the midpoint of an edge. For a centre $c$ and a vertex $y$ let $D_H(c,y)=2d_H(c,y)$; this is an integer. For a connected graph $H$ with at least one edge let
+\[
+\rho(H)=\min_c\max_yD_H(c,y)
+\]
+($c$ runs over the centres, $y$ over the vertices of positive degree). So $\frac12\rho(H)$ is the radius if midpoints of edges are admitted as centres. Going from a midpoint to an end of the edge changes distances by at most $\frac12$, and $D(c,a)+D(c,b)\ge2d(a,b)$; hence
+\begin{equation}\label{rho}
+2\rad(H)-1\le\rho(H)\le2\rad(H),\qquad\rho(H)\ge d_H(a,b)\ \text{ for all }a,b.
+\end{equation}
+
+\begin{theorem}\label{T}
+Let $G$ be a connected graph with at least one edge and maximum degree $\Delta$. Then $R(G)\ge\frac12\rho(G)+\sqrt\Delta-1$.
+\end{theorem}
+With \eqref{rho} this contains the two inequalities of the abstract. Stars with $\Delta\ge2$ ($R=\sqrt\Delta$, $\rho=2$), paths on $n\ge3$ vertices ($R=\frac{n-3}2+\sqrt2$, $\rho=n-1$) and the triangle with a leaf attached to each vertex ($R=1+\sqrt3$, $\rho=4$) attain the bound.
+
+\begin{corollary}\label{R11}
+Let $\lambda_1$ be the largest eigenvalue of the adjacency matrix of the connected graph $G$ and $\log$ the natural logarithm. Then $\rad(G)\le1+R(G)-\log\lambda_1$ and $\diam(G)\le2R(G)-\log\lambda_1$. If $\Delta\ge3$, then $R(G)>\rad(G)$.
+\end{corollary}
+\begin{proof}
+$\lambda_1\le\Delta$; $\log\Delta=2\log\sqrt\Delta\le2\sqrt\Delta-2$; and $\log\Delta=2\log\frac{\sqrt\Delta}2+2\log2\le\sqrt\Delta-2+2\log2<\sqrt\Delta-\frac12$. If $\Delta\ge3$, then $\sqrt\Delta>\frac32$.
+\end{proof}
+\begin{corollary}\label{R36}
+For a connected graph $G$ with $n\ge2$ vertices let $\tau_v=d_v/(n-d_v)$. The inequality $\rad(G)\le R(G)+\max_v(\sqrt{\tau_v})^{1/4}$ fails if and only if $G$ is a path with an even number $n\ge681\,837\,570$ of vertices.
+\end{corollary}
+\begin{proof}
+If $\Delta\ge3$, then $R>\rad$. If $\Delta\le2$, then $G$ is a cycle ($R=\frac n2\ge\rad$), $K_2$ ($R=\rad=1$) or a path with $n\ge3$ vertices, $R=\frac{n-3}2+\sqrt2$, $\rad=\lfloor\frac n2\rfloor$. If $n$ is odd, $R>\rad$. If $n$ is even, $\rad-R=\frac32-\sqrt2=\frac12(\sqrt2-1)^2$ and $\max_v\tau_v=\frac2{n-2}$. So the inequality fails if and only if $\frac12(\sqrt2-1)^2>\bigl(\frac2{n-2}\bigr)^{1/8}$, that is $n-2>512\,(1+\sqrt2)^{16}=512\,(665857+470832\sqrt2)=681\,837\,567.99\ldots$
+\end{proof}
+
+\section{Tools}
+\subsection{Notation}
+Let $g(n)=n^{-1/2}$, $g(0)=0$; the edge $uv$ has weight $g(d_u)g(d_v)$. A \emph{leaf} is a vertex of degree $1$; $z$ is a leaf \emph{at} $u$ if $u$ is its neighbour. A \emph{core vertex} is a vertex of degree at least $2$. For $d\ge2$ let $e_d=\sqrt d-\sqrt{d-1}$ and $\gamma_d=g(d-1)-g(d)=\frac{e_d}{\sqrt{d(d-1)}}$. Then $e_d$ decreases with $d$,
+\begin{equation}\label{id}
+g(d)-(d-1)\gamma_d=e_d,\qquad e_d-\tfrac12g(d)=\frac{e_d^2}{2\sqrt d}\ge\tfrac18d^{-3/2},\qquad(d-1)\gamma_d\le\tfrac12g(d).
+\end{equation}
+Moreover, for every graph with an edge,
+\begin{equation}\label{BE}
+R(G)\ge\sqrt\Delta .
+\end{equation}
+Indeed, let $d_x=\Delta$. Every $y\in N(x)$ has $d_y-1$ edges that are not incident with $x$; they have weight at least $g(d_y)g(\Delta)$, and each is counted for at most two vertices $y$. So $R(G)\ge\sum_{y\in N(x)}\frac{d_y+1}2g(d_y)g(\Delta)\ge\Delta\,g(\Delta)$.
+
+\subsection{Deleting edges at a vertex}
+Let $v$ be a vertex, $S\subseteq N(v)$, and let $H$ arise from $G$ by deleting the edges from $v$ to $S$. From $p'q'-pq=\frac12(p'-p)(q'+q)+\frac12(q'-q)(p'+p)$ we get
+\begin{equation}\label{star}
+R(G)-R(H)=\sum_{u\in S}T_u-\bigl(g(d_v-|S|)-g(d_v)\bigr)\sum_{y\in N(v)\setminus S}g(d_y),
+\end{equation}
+where $T_u=g(d_v)$ if $u$ is a leaf, and for a core vertex $u$
+\[
+T_u=g(d_v)g(d_u)-\gamma_{d_u}\sum_{y\in N(u)\setminus v}\tfrac12\bigl(g(d_y)+g(d^H_y)\bigr).
+\]
+\begin{lemma}\label{del}
+Suppose that all core vertices have degree at least $\delta=d_v\ge2$. Let $u\in S$ be a core vertex of degree $d$ with $\ell\le1$ leaves, and $d\ge3$ if $\ell=1$. Let $k$ be the number of core vertices in $S\setminus u$. Then
+\begin{equation}\label{term}
+T_u\ge g(\delta)\,e_d-\gamma_d\bigl(\ell(1-g(\delta))+\tfrac12k\gamma_\delta\bigr),
+\end{equation}
+and consequently
+
+\textup{(a)} $T_u\ge\frac12g(\delta)g(d)$ if $\ell=0$; \quad\textup{(b)} $T_u\ge\frac1\delta e_d$; \quad\textup{(c)} $T_u\ge\frac13e_d$ if $\delta=4$, $k\le2$;
+
+\textup{(d)} $T_u\ge\eta\,e_d$ with $\eta=\frac{\sqrt3}4+\frac{\sqrt2}4-\frac{\sqrt6}6$ if $\delta=3$, $k\le1$.
+\end{lemma}
+\begin{proof}
+Of the $d-1$ vertices $y\in N(u)\setminus v$, $\ell$ are leaves and contribute $1$ to the sum in $T_u$ (they are not in $S$); the others have degree at least $\delta$ and contribute at most $g(\delta)$, or at most $\frac12(g(\delta)+g(\delta-1))=g(\delta)+\frac12\gamma_\delta$ if they belong to $S$. With \eqref{id} this is \eqref{term}. Now write $a=\sqrt{d-1}$, $b=\sqrt d$, $\alpha=\sqrt{\delta-1}$, $\beta=\sqrt\delta$, so $e_d=b-a$, $\gamma_d=\frac{b-a}{ab}$, and $k\gamma_\delta\le(\delta-1)\gamma_\delta=\alpha(\beta-\alpha)/\beta$.
+
+(a) $\alpha(\beta-\alpha)\le a(b-a)$, because $\sqrt{t(t-1)}-(t-1)$ increases with $t$. So $T_u\ge\frac{b-a}\beta-\frac{(b-a)^2}{2b\beta}$, and $(b-a)^2=2b(b-a)-1$.
+
+(b) After multiplication by $\frac{\beta^2ab}{b-a}$ the claim is $ab(\beta-1)\ge\beta\bigl(\ell(\beta-1)+\frac12\alpha(\beta-\alpha)\bigr)$. For $\ell=0$ use $ab\ge\alpha\beta$ and $\beta-\alpha\le2(\beta-1)$. For $\ell=1$ use $\alpha(\beta-\alpha)\le\frac12$ and $(\beta-1)(\frac{ab}\beta-1)\ge(\sqrt3-1)(\sqrt2-1)>\frac14$: if $\delta=2$, then $ab\ge\sqrt6$, and if $\delta\ge3$, then $\frac{ab}\beta\ge\alpha\ge\sqrt2$.
+
+(c) $ab\ge\sqrt{12}$ and $\ell(1-g(4))+\gamma_4\le\frac1{\sqrt3}$. (d) $ab\ge\sqrt6$ and $\frac1{\sqrt3}-\frac1{\sqrt6}\bigl(1-\frac1{\sqrt3}+\frac12(\frac1{\sqrt2}-\frac1{\sqrt3})\bigr)=\eta$.
+\end{proof}
+
+\subsection{Moving the centre}
+Let $H$ be a connected graph. \emph{Half steps:} if $c$ is a centre and $D(c,t)\ge1$, we can move $c$ by $\frac12$ along a shortest path towards $t$; for the new centre $c'$ we have $D(c',t)=D(c,t)-1$ and $D(c',y)\le D(c,y)+1$ for all $y$.
+
+\emph{Centres off a leaf:} let $z$ be a leaf at $u$, $d_u\ge2$, and let $c$ be a centre with $D(c,y)\le m$ for all $y$. Then there is also such a centre with
+\begin{equation}\label{off}
+D(c,u)+2\le m .
+\end{equation}
+This is clear if $c$ is neither $z$ nor the midpoint of $uz$, since then $D(c,z)=D(c,u)+2$. Otherwise replace $c$ by $u$: $D(u,y)<D(c,y)$ for $y\ne z$, and $m\geq3$ as $u$ has another neighbour.
+
+\emph{Subgraphs:} if $H\subseteq G$ are connected and have the same vertices of positive degree, then
+\begin{equation}\label{mono}
+\rho(H)\ge\rho(G).
+\end{equation}
+\begin{lemma}\label{E}
+Let $G$ and $H\subseteq G$ be connected, let $uw$ and $wz$ be edges of $G$, let all vertices of positive degree in $G$ except possibly $w$ and $z$ have positive degree in $H$, and let $H$ have a leaf at $u$ and $d_H(u)\ge2$. Then $\rho(H)\ge\rho(G)-1$.
+\end{lemma}
+\begin{proof}
+Otherwise there is a centre $c$ of $H$ with $D_H(c,y)\le\rho(G)-2=:m$ for all $y$ and, by \eqref{off}, $D_H(c,u)+2\le m$; so $m\ge2$. If $c=u$, let $c'$ be the midpoint of $uw$, otherwise move $c$ half a step towards $u$ in $H$. Then $D_G(c',y)\le m+1$ for the vertices $y$ of $H$. In the first case $D_G(c',w)=1$, $D_G(c',z)\le3$, in the second case $D_G(c',w)\le D_H(c,u)+1$ and $D_G(c',z)\le D_H(c,u)+3$. So $D_G(c',\cdot)\le m+1<\rho(G)$, a contradiction.
+\end{proof}
+
+\section{The smallest counterexample}
+Let $G$ be a counterexample to Theorem~\ref{T} with the smallest number of edges, and $\rho=\rho(G)$:
+\begin{equation}\label{cex}
+R(G)<\tfrac\rho2+\sqrt\Delta-1 .
+\end{equation}
+By \eqref{BE} $\rho\ge3$. Connected graphs with fewer edges satisfy the theorem.
+
+\textbf{(1) If $z$ is a leaf at $s$, then $d_s\ge2$ and $\rho(G-z)<\rho$. No vertex has two leaves.} $d_s\ge2$ because $\rho(K_2)=1$. By \eqref{star} $R(G)-R(G-z)\ge g(d_s)-(d_s-1)\gamma_{d_s}=e_{d_s}$, and $\sqrt{\Delta(G-z)}\ge\sqrt\Delta-e_{d_s}$. So $\rho(G-z)\ge\rho$ would make $G-z$ a smaller counterexample. Let $z,z'$ be leaves at $s$. Then $d_s\ge3$ (the path with three vertices has $\rho=2$). By \eqref{off} for the leaf $z'$ of $G-z$ there is a centre $c$ of $G-z$ with $D(c,\cdot)\le\rho-1$ and $D(c,s)+2\le\rho-1$. So $D_G(c,z)\le\rho-1$, too, a contradiction.
+
+\textbf{(2) If $z$ is a leaf at $s$, then $d_s\ge3$.} Suppose $d_s=2$, and let $u$ be the other neighbour of $s$; $d_u\ge2$ by (1). In $H=G-z$ the vertex $s$ is a leaf at $u$, so $\rho(H)\ge\rho-1$ by Lemma~\ref{E} (with $w=s$). Moreover $\Delta(H)=\Delta$ and $R(G)-R(H)=g(2)-(1-g(2))g(d_u)\ge g(2)^2=\frac12$. So $H$ is a smaller counterexample.
+
+\textbf{(3) Separating vertices.} Suppose that $v$ separates $A$ from $B$: the vertices of positive degree different from $v$ are divided into two non-empty sets $A,B$ without edges between them. Let $v$ have $p$ neighbours in $A$ and $q$ in $B$, $u_0\in A$ and $x_0\in B$ two of them, and let $A^+$ and $B^+$ be the subgraphs induced by $A\cup\{v,x_0\}$ and $B\cup\{v,u_0\}$.
+
+\begin{lemma}\label{cut}
+\textup{(a)} If $p=1$ or $q=1$, or if all neighbours of $v$ have degree at least $d_v$, then $R(G)\ge R(A^+)+R(B^+)-\sqrt2$.
+
+\textup{(b)} Let $h=\max_{y\in A}d(v,y)\le\max_{y\in B}d(v,y)$. Then $\rho(A^+)\ge h+1$ and $\rho(B^+)\ge\rho-h+1$.
+\end{lemma}
+\begin{proof}
+(a) Let $\delta=d_v=p+q$, let $S_A,S_B$ be the sums of $g(d_u)$ over the neighbours of $v$ in $A$, $B$, and let $R_A,R_B$ be the weights of the edges inside $A$, $B$. Then $R(G)=R_A+R_B+g(\delta)(S_A+S_B)$, $R(A^+)=R_A+g(p+1)(S_A+1)$, $R(B^+)=R_B+g(q+1)(S_B+1)$. If $q=1$, then $p+1=\delta$, $S_B\le1$ and $R(G)-R(A^+)-R(B^+)=-g(2)-g(\delta)-S_B(g(2)-g(\delta))\ge-2g(2)=-\sqrt2$. If all neighbours of $v$ have degree at least $\delta$, then $S_A\le p\,g(\delta)$, $S_B\le q\,g(\delta)$. With $a=g(p+1)$, $b=g(q+1)$, both at least $g(\delta)$ and at most $\frac1{\sqrt2}$, the difference is at least
+\[
+p\,g(\delta)(g(\delta)-a)+q\,g(\delta)(g(\delta)-b)-a-b=1-p\,g(\delta)a-q\,g(\delta)b-a-b .
+\]
+As $2p\,g(\delta)a\le p\,g(\delta)^2+pa^2=p\,g(\delta)^2+1-a^2$ and similarly for $b$, this is at least $\frac12(1-a)^2+\frac12(1-b)^2-\frac32\ge(1-\frac1{\sqrt2})^2-\frac32=-\sqrt2$.
+
+(b) If $t\in A$, $d(v,t)=h$, then $\rho(A^+)\ge d_{A^+}(x_0,t)=h+1$. Suppose that $B^+$ has a centre $c$ with $D_{B^+}(c,\cdot)\le\rho-h$. By \eqref{off} for the leaf $u_0$ at $v$ we may assume $D(c,v)+2\le\rho-h$. Move $c$ by $h-1$ half steps towards $v$, or until $v$ is reached. The new centre $c'$ satisfies $D(c',y)\le\rho-1$ for all vertices $y$ of $B^+$, and $D(c',v)+2h\le\rho-1$: this is clear after $h-1$ steps, and if $c'=v$, then $2h\le D(v,s)\le\rho-1$ for some $s\in B$. Hence $D_G(c',y)\le\rho-1$ for $y\in A$, too, a contradiction.
+\end{proof}
+Suppose that Lemma~\ref{cut}(a) applies, that $A^+$ and $B^+$ have fewer edges than $G$, and that some vertex of degree $\Delta$ is different from $v$ or $p=1$ or $q=1$. Then one of $\Delta(A^+),\Delta(B^+)$ is at least $\Delta$, the other one at least $2$, and by symmetry we may assume $h$ as in Lemma~\ref{cut}(b). So $R(G)\ge\frac{h+1}2+\frac{\rho-h+1}2+\sqrt{\Delta(A^+)}+\sqrt{\Delta(B^+)}-2-\sqrt2\ge\frac\rho2+\sqrt\Delta-1$. \emph{This is impossible.} We use it twice.
+
+\emph{If $u,v$ are adjacent core vertices, then $G-uv$ is connected.} Otherwise $u$ separates its component in $G-uv$ from the one of $v$; here $q=1$, $x_0=v$. $A^+$ is smaller than $G$ since $d_v\ge2$. $B^+$ is smaller than $G$ unless $u$ has only one neighbour $u_0\ne v$ and $u_0$ is a leaf, which contradicts (2).
+
+\emph{If $v$ is a core vertex all of whose neighbours are core vertices of degree at least $d_v$, and some $x\ne v$ has degree $\Delta$, then $G-v$ is connected.}
+
+\textbf{(4) $R(G-uv)>R(G)$ if $u,v$ are adjacent core vertices and some $x\ne u,v$ has degree $\Delta$,} because $G-uv$ is connected, $\rho(G-uv)\ge\rho$ by \eqref{mono} and $\Delta(G-uv)=\Delta$.
+
+\textbf{(5) Every core vertex of smallest degree has a leaf.} Let $v$ be a core vertex of smallest degree $\delta$ without a leaf. Its neighbours are core vertices of degree at least $\delta$, and some $x\ne v$ has degree $\Delta$ (if $\delta=\Delta$, take a neighbour). By (3) $G-v$ is connected. Let $u_0$ be a neighbour of $v$ with the largest degree $d_0$.
+
+\emph{Some neighbour $u_1$ of $v$ has a leaf $z$.} Let $H=G-v$. Then $\rho(H)\ge\rho$: let $c$ be a centre of $H$. If $c$ is $z$ or the midpoint of $u_1z$, choose $y$ with $D_G(u_1,y)\ge\rho\ge3$; then $y\ne z,v$ and $D_H(c,y)>D_H(u_1,y)\ge\rho$. Otherwise choose $y$ with $D_G(c,y)\ge\rho$; if $y\ne v$, then $D_H(c,y)\ge\rho$, and if $y=v$, then $D_H(c,z)=D_H(c,u_1)+2\ge D_G(c,v)\ge\rho$. By \eqref{star}, (1), (2) and Lemma~\ref{del}(b) $R(G)-R(H)\ge\delta\cdot\frac1\delta e_{d_0}$, and $\sqrt{\Delta(H)}\ge\sqrt\Delta-e_{d_0}$ (if a neighbour of $v$ has degree $\Delta$, then $d_0=\Delta$). So $H$ is a smaller counterexample.
+
+\emph{No neighbour of $v$ has a leaf.} Let $H$ arise from $G$ by deleting the edges $vu$, $u\in N(v)\setminus u_0$; so $v$ is a leaf at $u_0$ in $H$. $H$ is connected, $\rho(H)\ge\rho$ by \eqref{mono}, and $\Delta(H)=\Delta$ since $u_0$ keeps its degree. By \eqref{star} and Lemma~\ref{del}(a)
+\[
+R(G)-R(H)\ge\tfrac{\delta-1}2g(\delta)g(d_0)-(1-g(\delta))g(d_0)=\tfrac12g(d_0)\Bigl(\sqrt\delta+\frac1{\sqrt\delta}-2\Bigr)\ge0 .
+\]
+So $H$ is a smaller counterexample.
+
+\textbf{(6) All core vertices have degree at least $5$.} Let $w$ be a core vertex of smallest degree $\delta$ and $z$ its leaf; $\delta\ge3$ by (2). Let $U=N(w)\setminus z$; by (1) $U$ consists of core vertices.
+
+\emph{$G-w$ is connected.} Otherwise there are $u,u'\in U$ in different components of $G-w$. By (1) there is a centre $c$ of $G-z$ with $D(c,\cdot)\le\rho-1$. For one of the two vertices, say for $u$, all paths from $c$ to $u$ pass through $w$. So $D_G(c,z)=D(c,w)+2\le D(c,u)\le\rho-1$, and $D_G(c,\cdot)\le\rho-1$, a contradiction.
+
+Suppose $\delta\in\{3,4\}$, and let $u_0\in U$ have the largest degree $d_0$ in $U$.
+
+\emph{No vertex of $U$ has a leaf.} Let $H$ arise by deleting the edges $wu$, $u\in N(w)\setminus u_0$. Then $w$ is a leaf at $u_0$ and $\rho(H)\ge\rho-1$ by Lemma~\ref{E}, and $\Delta(H)=\Delta$. By \eqref{star} and Lemma~\ref{del}(a) $R(G)-R(H)\ge g(\delta)+\frac{\delta-2}2g(\delta)g(d_0)-(1-g(\delta))g(d_0)=g(\delta)-(1-\frac{\sqrt\delta}2)g(d_0)\ge\frac12$, as $g(d_0)\le g(\delta)$. So $H$ is a smaller counterexample.
+
+\emph{Some $u_1\in U$ has a leaf.} Let $H=G-w$. Lemma~\ref{E} for $u_1,w,z$ gives $\rho(H)\ge\rho-1$. In \eqref{star} $T_z=g(\delta)$, and for $u\in U$ we have $k=\delta-2$. For $\delta=4$ Lemma~\ref{del}(c) gives $R(G)-R(H)\ge\frac12+3\cdot\frac13e_{d_0}$. For $\delta=3$ Lemma~\ref{del}(d) gives
+\[
+R(G)-R(H)\ge\tfrac1{\sqrt3}+2\eta\,e_{d_0}\ge\tfrac12+e_{d_0},
+\]
+because $(1-2\eta)e_{d_0}\le(1-2\eta)e_3=(1-2\eta)(\sqrt3-\sqrt2)=\frac1{\sqrt3}-\frac12$. As $\sqrt{\Delta(H)}\ge\sqrt\Delta-e_{d_0}$, $H$ is a smaller counterexample.
+
+\textbf{(7)} Let $F$ be the graph $G$ without its leaves and $W$ the set of core vertices with a leaf. By (5) and (6) \emph{the degrees $d_v$ of the vertices of $F$ are at least $5$, and at least $6$ if $v\notin W$.} Let $x$ be a vertex of degree $\Delta$. Then
+\begin{equation}\label{W}
+\sum_{w\in W\setminus x}g(d_w)<\tfrac43 .
+\end{equation}
+We may assume $W\ne\emptyset$. $F$ is connected and $\rho(F)\ge\rho-2$, so $R(F)\ge\frac\rho2-2+\sqrt{\Delta(F)}$. From $R(H)-R(G)$ for $H=F$, computed as in \eqref{star}, and since all degrees in $F$ are at least $4$, $R(G)-R(F)\ge\sum_{w\in W}\bigl(g(d_w)-\frac12(d_w-1)\gamma_{d_w}\bigr)\ge\frac34\sum_{w\in W}g(d_w)$ by \eqref{id}. Hence $\frac34\sum_Wg(d_w)<1+\sqrt\Delta-\sqrt{\Delta(F)}$. If $x\notin W$, then $\Delta(F)=\Delta$. If $x\in W$, then $\sqrt\Delta-\sqrt{\Delta(F)}\le e_\Delta\le\frac34g(\Delta)$.
+
+\section{The remaining graphs}\label{thick}
+Choose the vertex $x$ of degree $\Delta$ outside $W$ if possible, and put $\varepsilon_v=1$ for $v\in W$, $\varepsilon_v=0$ for $v\in F\setminus W$. A vertex $v$ of $F$ has degree $d_v-\varepsilon_v$ in $F$. Let $N$ be the number of vertices of $F$ and $s=\sqrt\Delta$. We have $W\ne F$, for otherwise the left side of \eqref{W} would be at least $(\Delta-1)g(\Delta)\ge\frac4{\sqrt5}$. So $\Delta\ge6$, and $\Delta\ge7$ if $x\in W$, because then all vertices of degree $\Delta$ are in $W$.
+
+\textbf{Packing.} \emph{There are $k\ge0$ and a set $T\ni x$ of $k+1$ vertices of $F$ with pairwise distance at least $3$ in $F$ such that every vertex of $F$ has distance at most $2$ from $T$, and $\rho\le3k+6$.} We construct $T$ together with a centre $c$ of $F$ such that $D(c,t)\le3k$ for $t\in T$. Begin with $T=\{x\}$, $c=x$. If some vertex of $F$ has distance at least $3$ from $T$, then, as $F$ is connected, there is a vertex $y$ at distance exactly $3$ from $T$; so $D(c,y)\le3k+6$. Add $y$ to $T$ and move $c$ by three half steps towards $y$. At the end $D(c,y)\le3k+4$ for all vertices $y$ of $F$, and $D(c,y)\le3k+6$ for the leaves.
+
+The closed neighbourhoods of the elements of $T$ in $F$ are disjoint. The one of $t\ne x$ has $d_t+1\ge7$ elements if $t\notin W$, and $d_t\ge7-2\sqrt5\,g(d_t)$ elements if $t\in W$. By \eqref{W} and $2\sqrt5\cdot\frac43<6$
+\begin{equation}\label{N}
+N\ge\Delta+1-\varepsilon_x+7k-5 .
+\end{equation}
+
+\textbf{First bound.} For adjacent $u,v\in F$ let $a=g(d_u)$, $b=g(d_v)$; these numbers lie between $\frac1s$ and $\frac1{\sqrt5}$, so $(sa-\sqrt5b)(sb-\sqrt5a)\ge0$, i.e.\ $(\Delta+5)ab\ge\sqrt5s(a^2+b^2)$. Summation over the edges of $F$, together with the pendant edges, gives with $\kappa=\frac{\sqrt5s}{\Delta+5}\le\frac12$
+\[
+R(G)\ge\kappa N+\sum_{w\in W}\bigl(g(d_w)-\kappa g(d_w)^2\bigr)\ge\kappa N+|W|\bigl(g(\Delta)-\kappa g(\Delta)^2\bigr) .
+\]
+Multiplying by $s(\Delta+5)$ and using \eqref{cex} we get
+\begin{equation}\label{I}
+\sqrt5\,\Delta N+|W|(\Delta+5-\sqrt5)\ <\ (\Delta+5)\bigl((\tfrac\rho2-1)s+\Delta\bigr).
+\end{equation}
+
+\textbf{Second bound.} For $u\in F\setminus x$ let $N_u$ be the set of its neighbours in $F\setminus x$, $n_u=|N_u|$ and $\tau_u=\sum_{y\in N_u}g(d_y)$. By (4) and \eqref{star} for $S=\{y\}$, for every edge $uy$ of $F-x$
+\[
+g(d_u)g(d_y)+\gamma_{d_y}g(d_u)+\gamma_{d_u}g(d_y)<\gamma_{d_y}\sigma_y+\gamma_{d_u}\sigma_u,\qquad\sigma_u=\sum_{y\in N(u)}g(d_y)=\tau_u+\varepsilon_u+\chi_ug(\Delta),
+\]
+where $\chi_u=1$ if $u$ is adjacent to $x$ and $\chi_u=0$ otherwise. Summation over all edges of $F-x$ yields $\sum_{u\ne x}(\frac12g(d_u)+\gamma_{d_u})\tau_u\le\sum_{u\ne x}n_u\gamma_{d_u}\sigma_u$. Now $n_ug(\Delta)\le\tau_u$ and $n_u+\chi_u=d_u-\varepsilon_u$, so $n_u\sigma_u\le d_u\tau_u+(d_u-1)\varepsilon_u$. Therefore, with \eqref{id} and \eqref{W},
+\[
+\sum_{u\ne x}\tau_u\bigl(e_{d_u}-\tfrac12g(d_u)\bigr)\le\sum_{u\in W\setminus x}(d_u-1)\gamma_{d_u}<\tfrac23,\qquad\text{hence}\qquad \sum_{u\ne x}\frac{\tau_ug(d_u)}{d_u}\le\frac{16}3 .
+\]
+On the other hand, for $5\le p,q\le\Delta$
+\begin{equation}\label{edge}
+g(p)g(q)\ge\frac13\Bigl(\frac1p+\frac1q\Bigr)-\beta\Delta\,g(p)g(q)\Bigl(\frac1p+\frac1q\Bigr),\qquad\beta=0.0287 .
+\end{equation}
+To see this let $\nu=\Delta g(p)g(q)\ge1$. From $(\frac1p-\frac1\Delta)(\frac1q-\frac1\Delta)\ge0$ we get $\Delta(\frac1p+\frac1q)\le\nu^2+1$, and $(\nu^2+1)(\frac13-\beta\nu)\le\nu$ for $\nu\ge1$. Summing \eqref{edge} over the edges of $F-x$ and adding the edges at $x$ and the pendant edges, we obtain
+\[
+R(G)\ge\frac13\sum_{u\ne x}\frac{n_u}{d_u}-\frac{16}3\beta\Delta+\sum_{u\in N_F(x)}g(\Delta)g(d_u)+\sum_{w\in W\setminus x}g(d_w),\qquad\frac{n_u}{d_u}=1-\frac{\varepsilon_u}{d_u}-\frac{\chi_u}{d_u}.
+\]
+If $\Delta\ge81$, then $g(\Delta)g(d_u)-\frac1{3d_u}\ge\frac{g(\Delta)}{\sqrt5}-\frac1{15}$ for $d_u\ge5$, and the right-hand side is negative. So
+\begin{equation}\label{II}
+R(G)\ge\frac{N-1}3+\frac s{\sqrt5}-\Bigl(\frac1{15}+\frac{16}3\beta\Bigr)\Delta\qquad\text{if }\Delta\ge81 .
+\end{equation}
+
+\textbf{Conclusion.} \emph{Let $\Delta\ge81$.} By \eqref{N}, \eqref{II} and $\rho\le3k+6$, \eqref{cex} gives $0.1135s^2-0.553s-4+\frac56k<0$, which is false for $s\ge9$.
+
+\emph{Let $6\le\Delta\le80$ and $k\ge2$.} By \eqref{N} and \eqref{I} $\sqrt5\,s(s^2+7k-5)<(s^2+5)(\frac32k+2+s)$. The coefficient $7\sqrt5\,s-\frac32(s^2+5)$ of $k$ is positive for $1\le s\le9$, so the inequality would hold for $k=2$: $(\sqrt5-1)s^3-5s^2+(9\sqrt5-5)s-25<0$. This is false for $s\ge\sqrt6$.
+
+\emph{Let $\Delta\le80$ and $k=1$,} $T=\{x,y\}$. Then $\rho\le9$, $|W|\ge\varepsilon_x+\varepsilon_y$ and $N\ge(\Delta+1-\varepsilon_x)+(7-2\varepsilon_y)$. Since $\sqrt5\Delta>\Delta+5-\sqrt5$, the left side of \eqref{I} is at least $\sqrt5\Delta(\Delta+5)+2(\Delta+5-\sqrt5)$, and this is greater than $(\Delta+5)(\frac72s+\Delta)$ for $\Delta\ge6$.
+
+\emph{Let $\Delta\le80$, $k=0$ and $\rho\le4$.} $N\ge\Delta+1-\varepsilon_x$ and $|W|\ge\varepsilon_x$. If $x\notin W$, \eqref{I} gives $\sqrt5\Delta(\Delta+1)<(\Delta+5)(s+\Delta)$, which is false for $\Delta\ge6$. If $x\in W$, it gives $\sqrt5\Delta^2+\Delta+5-\sqrt5<(\Delta+5)(s+\Delta)$, which is false for $\Delta\ge7$.
+
+\emph{Let $\Delta\le80$, $k=0$ and $\rho\in\{5,6\}$.} All vertices of $F$ have distance at most $2$ from $x$ in $F$, but $D_G(x,y)\ge5$ for some $y$. So $y$ is a leaf at a vertex $w\in W$ with $d_F(x,w)=2$, and $N\ge\Delta+2-\varepsilon_x$, $|W|\ge1+\varepsilon_x$. If $x\notin W$, \eqref{I} gives $\sqrt5\Delta(\Delta+2)+\Delta+5-\sqrt5<(\Delta+5)(2s+\Delta)$, which is false for $\Delta\ge7$. If $x\in W$, it gives $\sqrt5\Delta(\Delta+1)+2(\Delta+5-\sqrt5)<(\Delta+5)(2s+\Delta)$, which is false for $\Delta\ge8$. In the remaining cases \eqref{I} is also violated if $N\ge9$, if $\Delta=6$, $|W|\ge2$, and if $\Delta=7$, $|W|\ge3$. So $N=8$, and
+
+-- either $\Delta=6$, $W=\{w\}$; let $c=w$;
+
+-- or $\Delta=7$, $W=\{x,w\}$; let $c$ be a common neighbour of $x$ and $w$ in $F$; $c\notin W$.
+
+In both cases $c$ and any other vertex $y$ of $F$ are adjacent or have a common neighbour in $F$: one of their degrees in $F$ is at least $6$, the other one at least $4$, and $6+4+2>8$. The leaves have distance at most $2$ from $c$, too. So $\rho\le4$, a contradiction. This completes the proof of Theorem~\ref{T}.\qed
+
+\section*{Verification, provenance, other work}
+\textbf{Lean.} The accompanying Lean~4 project (Lean 4.37.1, Mathlib 4.37.1) contains Theorem~\ref{T} as \texttt{RandicRadius.randic\_ge}, the two inequalities of the abstract as \texttt{randic\_ge\_radius} and \texttt{randic\_ge\_dist}, Corollary~\ref{R11} as \texttt{row11}, \texttt{row22} and \texttt{radius\_lt\_randic}, and Corollary~\ref{R36} as \texttt{Row36.row36\_iff}. Only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used.
+
+\textbf{Other work.} Yang and Lu \cite{YL} proved $R\ge\frac12\diam+\sqrt2-1$, sharpening $R\ge\frac12\diam$ of Dvo\v{r}\'ak, Lidick\'y and \v{S}krekovski \cite{DLS}. Ili\'c \cite{Il} proved $R\ge\rad$ for all connected graphs except even paths, which contains Fajtlowicz's conjecture $R\ge\rad-1$; his proof was not used and not seen in full by us. Rows 11, 22 and 36 refer to Table~1 of \cite{Caz} (version of December 2026). For row 22 a proof of $\diam+\log\Delta\le2R$ was published on Zenodo on 13 December 2026 \cite{Z}; we know it only from its public description. We did not find rows 11 and 36, or Theorem~\ref{T}, in the sources that we looked at, but the search was not exhaustive.
+
+\textbf{Provenance.} The statements, proofs, programs and the formalisation were produced by an AI system (Claude, Anthropic) on 22 December 2026 at the request of a user who wanted to use up his tokens. No mathematician has refereed the text.
+
+\begin{thebibliography}{9}\itemsep0pt
+\bibitem{Caz} T. Cazenave, Lemmas and conjectures in spectral graph theory, arXiv:2611.03879 (2026).
+\bibitem{DLS} Z. Dvo\v{r}\'ak, B. Lidick\'y, R. \v{S}krekovski, Randi\'c index and the diameter of a graph, \emph{European J. Combin.} 32 (2011) 434--442.
+\bibitem{Il} A. Ili\'c, The Randi\'c index and the radius of a graph, arXiv:2612.21083 (2026).
+\bibitem{YL} Y. Yang, L. Lu, The Randi\'c index and the diameter of graphs, \emph{Discrete Math.} 311 (2011) 1333--1343; arXiv:1104.0426.
+\bibitem{Z} \emph{A logarithmic maximum-degree refinement of the Randi\'c diameter bound}, Zenodo, record 25144150 (13 December 2026).
+\end{thebibliography}
+\end{document}

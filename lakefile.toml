@@ -1,0 +1,15 @@
+name = "graph-conjectures"
+version = "0.1.0"
+defaultTargets = ["GraphConjectures"]
+allowNonModules = true
+
+[leanOptions]
+linter.unusedSectionVars = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "GraphConjectures"
