@@ -17,11 +17,12 @@ the results marked with ✅ is the Lean kernel, not a person.
 | **Row 36** of Table 1 of T. Cazenave, [arXiv:2611.03879](https://arxiv.org/abs/2611.03879): `rad ≤ R + max (√τᵥ)^(1/4)` with the Randić index `R` and `τᵥ = dᵥ/(n−dᵥ)` | listed there as a conjecture that resisted | **false**: the counterexamples are exactly the paths with an even number `n ≥ 681 837 570` of vertices | ✅ `Row36.counterexample`, `Row36.row36_iff` |
 | **Row 11** of the same table: `rad ≤ 1 + R − log λ₁`, from the stronger `R ≥ rad + √Δ − 3/2` | listed there as a conjecture that resisted | **proved** | ✅ `RandicRadius.row11`, `RandicRadius.randic_ge_radius` |
 | **Rows 2 and 3** of the same table: `λ₂ ≤ R − √(2/rad)` and `λ₂ ≤ R − √2/rad` for the second largest adjacency eigenvalue `λ₂`. For radius ≥ 2 they follow from `R ≥ λ₂ + 1`, which was known (see below); the new part is `R ≥ λ₂ + √2` for radius one | listed there as conjectures that resisted | **proved** | ✅ `LambdaTwo.row2`, `LambdaTwo.row3`, `LambdaTwo.lambda2_add_sqrt_two_le`, `LambdaTwo.lambda2_add_one_le` |
+| **Row 40** of the same table: `LE ≥ 2(n − α)` for the Laplacian energy `LE` and the independence number `α` of a connected graph with `n` vertices | listed there as a conjecture that resisted | **false**: there is a counterexample with `3a` vertices for every `a ≥ 6`, so the smallest one here has 18 vertices; a graph on 63 vertices shows that even `LE ≥ 1.7(n − α)` is false | ✅ `LaplacianEnergy.row40_false`, `LaplacianEnergy.seventeen_tenths_false` |
 | `R ≥ diam/2 + √Δ − 1` for connected graphs with maximum degree `Δ` (equality for stars and paths); **row 22** of the table, `diam ≤ 2R − log λ₁`, follows | a proof of row 22 **had already been posted by others** (see below); the inequality with `√Δ` was not found in the sources that were checked | **proved** | ✅ `RandicRadius.randic_ge_dist`, `RandicRadius.row22` |
 | **Conjectures 7.1 and 7.2** of Tamura, Palacios and Petojević, [arXiv:2612.03860](https://arxiv.org/abs/2612.03860): among all trees with `n` vertices the path maximises the hitting time asymmetry index | **already proved by others** (see below) | another proof | ✅ `TreePath.conjecture_7_1_iff`, `TreePath.conjecture_7_2` |
 | **Rows 1 and 24** of Cazenave's table | proofs **had already been posted by others** (see below) | another proof in `notes/second_eigenvalue.pdf` | no |
 
-"Status before" is what searches on 22 and 23 December 2026 showed. For rows 2, 3, 11 and 36 no earlier solution turned up, and for Bounds 44 and 46 no
+"Status before" is what searches on 22 and 23 December 2026 showed. For rows 2, 3, 11, 36 and 40 no earlier solution turned up, and for Bounds 44 and 46 no
 earlier *Lean* proof, but the searches were not exhaustive (the first ones missed Gebendorfer's proof of Bound 46). If you
 know an earlier one, please open an issue.
 
@@ -34,7 +35,7 @@ lake build
 
 (Lean 4.37.1 and Mathlib 4.37.1 are fetched by [elan](https://github.com/leanprover/elan) and Lake.) At the end of each main file
 `#print axioms` shows the axioms that were used: only the standard ones, `propext`, `Classical.choice` and `Quot.sound`. There is
-no `sorry` and no `native_decide`; the finite computations in the proofs of Bounds 44 and 46 and of rows 2 and 3 run in the kernel (`decide +kernel`).
+no `sorry` and no `native_decide`; the finite computations in the proofs of Bounds 44 and 46 and of rows 2, 3 and 40 run in the kernel (`decide +kernel`).
 The compiled proofs were also accepted by `leanchecker` and by the independent checker [nanoda](https://github.com/ammkrn/nanoda_lib).
 
 Lean only guarantees that the *stated* theorems are true. Whether they say what the papers say has to be checked by reading
@@ -49,6 +50,9 @@ the statements:
   vertices and every vertex `x`: `rad + √dₓ − 3/2 ≤ R` and `d(a,b)/2 + √dₓ − 1 ≤ R`; rows 11 and 22 hold for every positive eigenvalue of Mathlib's `SimpleGraph.adjMatrix`.
 * `GraphConjectures/LambdaTwo/Main.lean`: `row2`, `row3`, `lambda2_add_sqrt_two_le`, `lambda2_add_one_le`, `lambda2_spec`. For every connected graph with at least two vertices
   the two rows hold, where `λ₂` (`LambdaTwo.lambda2` in `Graph.lean`) is the entry with index 1 of Mathlib's decreasing list of eigenvalues of `SimpleGraph.adjMatrix`, counted with multiplicity.
+* `GraphConjectures/LaplacianEnergy/Energy.lean`, `Row40.lean` and `LinesGraph.lean`: `avgDeg`, `lapEnergy`, `graph`, `row40_false`, `conjecture_false`, `seventeen_tenths_false`. For
+  every natural number `b` and `a = b + 6` the graph `graph b` is connected, has `3a` vertices and independence number `a` (Mathlib's `SimpleGraph.indepNum`), and
+  `lapEnergy (graph b) < 2(n − α)`.
 * `GraphConjectures/TreePath/Main.lean` and `Unique.lean`: `Tr`, `spread`, `IsHittingTime`, `conjecture_7_2`, `conjecture_7_1_iff`. Hitting times are
   defined by their linear equations `H v v = 0`, `H u v = 1 + average of H w v over the neighbours w of u`.
 
@@ -63,6 +67,8 @@ Human-readable versions of the proofs:
 * `notes/randic_radius.pdf` (7 pages), rows 11, 22 and 36, the proof that was formalised,
 * `notes/second_eigenvalue_radius.pdf` (5 pages), rows 2 and 3, the proof that was formalised; the 14 sum-of-squares certificates behind it were found by semidefinite
   programming and are written out in `GraphConjectures/LambdaTwo/Cell*.lean`,
+* `notes/laplacian_energy.pdf` (3 pages), row 40: the counterexamples with a proof that can be checked by hand in a few minutes, and the inequality `LE ≥ n − α`, which remains true
+  (it follows from a theorem of H. Kumar and S. Pragada, [arXiv:2607.19817](https://arxiv.org/abs/2607.19817); this part is not in Lean),
 * `notes/second_eigenvalue.pdf`: rows 1 and 24, *not* verified in Lean.
 
 ## Earlier work by others
@@ -95,6 +101,7 @@ Human-readable versions of the proofs:
 * **11번 추측** (Cazenave 표 1): 증명, Lean 검증 완료
 * **2번, 3번 추측** (Cazenave 표 1): 증명, Lean 검증 완료. 반지름이 2 이상이면 이미 알려진 정리(`R ≥ λ₂ + 1`, R. Maskrey)에서 바로 나오고, 새로 증명한 부분은 반지름이 1인 경우(`R ≥ λ₂ + √2`)입니다.
   알려진 정리까지 전부 Lean으로 옮겼기 때문에 가정으로 남겨 둔 것은 없습니다.
+* **40번 추측** (Cazenave 표 1): 틀렸음, Lean 검증 완료. 가장 작은 반례는 꼭짓점 18개짜리이고(찾아본 범위에서), 6 이상인 모든 `a`에 대해 꼭짓점 `3a`개짜리 반례가 있습니다. 손으로 확인할 수 있는 짧은 증명은 `notes/laplacian_energy.pdf`에 있습니다.
 * **트리 경로 추측** (Tamura–Palacios–Petojević): 다른 사람들이 먼저 증명했습니다. 여기 있는 건 다른 방식의 증명이고 Lean 검증 완료입니다.
 * **1번, 22번, 24번** (Cazenave 표 1): 역시 다른 사람들이 먼저 증명을 올렸습니다. 다만 그 Zenodo 기록들은 2026-12-18에 Zenodo가 삭제해서(사유: 스팸) 지금은 내용을 확인할 수 없습니다.
 

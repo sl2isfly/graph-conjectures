@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=24mm]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\LE}{\mathrm{LE}}
+\title{The Laplacian energy of a graph can be smaller\\ than twice its vertex cover number}
+\author{Draft note, 23 December 2026}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Row 40 of Table~1 of Cazenave's paper on machine-generated conjectures \cite{Caz} says that $\LE(G)\ge2(n-\alpha)$ for every connected graph $G$ with $n$ vertices, independence number $\alpha$ and Laplacian energy $\LE$. We give a counterexample with $3a$ vertices for every $a\ge6$; the smallest one has $18$ vertices. A connected graph on $63$ vertices built from the $27$ lines on a cubic surface shows that even $\LE\ge1.7\,(n-\alpha)$ is false. Both results have been verified in Lean~4. On the other hand, $\LE\ge n-\alpha$ follows from a recent theorem of Kumar and Pragada.
+\end{abstract}
+
+\section{The counterexample}
+All graphs are finite and simple. For a graph with $n$ vertices and $m$ edges let $0=\mu_1\le\mu_2\le\dots\le\mu_n$ be the eigenvalues of the Laplacian matrix $L$, and let $D=2m/n$ be the average degree. The Laplacian energy is $\LE=\sum_i|\mu_i-D|$. As $\sum_i\mu_i=2m=nD$,
+\begin{equation}\label{two}
+\LE=2\sum_{i\,:\,\mu_i<D}(D-\mu_i).
+\end{equation}
+
+For $a\ge2$ let $G_a$ be the following graph on $3a$ vertices. Take the complete bipartite graph $K_{a,a}$ and add one edge inside each of its two sides. Take a disjoint complete graph $K_a$, and join the two pieces by one edge.
+
+\begin{theorem}\label{main}
+For every $a\ge6$ the graph $G_a$ is connected, has $n=3a$ vertices and independence number $\alpha=a$, and
+\[
+\LE(G_a)<4a=2(n-\alpha).
+\]
+\end{theorem}
+\begin{proof}
+The vertex set is a union of $a$ cliques: the $K_a$, the four ends of the two added edges, and $a-2$ edges of $K_{a,a}$ that cover the rest. So $\alpha\le a$. Conversely, the vertices of one side of $K_{a,a}$ without one end of the added edge, together with a vertex of $K_a$ that is not on the connecting edge, form an independent set of size $a$.
+
+The number of edges is $m=a^2+2+\binom a2+1$, so
+\[
+D=\frac{3a^2-a+6}{3a}=a-\frac13+\frac2a\le a ,\qquad\text{because }a\ge6 .
+\]
+
+Remove the connecting edge for a moment. The Laplacian eigenvalues of $K_{a,a}$ are $0$, $a$ (with multiplicity $2a-2$) and $2a$. If $p$ and $q$ lie in the same side, then $e_p-e_q$ is an eigenvector for the eigenvalue $a$, and adding the edge $pq$ adds $(e_p-e_q)(e_p-e_q)^{\mathsf T}$ to $L$, which raises this eigenvalue to $a+2$ and changes nothing else. So the two pieces have the eigenvalues $0,a,\dots,a,a+2,a+2,2a$ and $0,a,\dots,a$. Exactly two of these numbers, the two zeros, are smaller than $a$.
+
+Putting the connecting edge back adds a positive semidefinite matrix, so no eigenvalue decreases. Hence $\mu_3\ge a\ge D$ for $G_a$. Moreover $\mu_1=0$, and $\mu_2>0$ since $G_a$ is connected. By \eqref{two},
+\[
+\LE(G_a)=2D+2\max(D-\mu_2,0)<4D\le4a=2(3a-a). \qedhere
+\]
+\end{proof}
+
+For $a=6$ and a connecting edge at an end of an added edge, $D=6$ and the characteristic polynomial of $L$ is
+\[
+x\,(x-8)\,(x-6)^{12}\,(x^4-28x^3+256x^2-782x+144),
+\]
+so $\LE=24-2\mu_2=23.60\ldots<24$, with $\mu_2=0.196\ldots$ a root of the quartic. The degrees of this graph lie between $5$ and $8$. For regular graphs $\LE$ is equal to the energy $E=\sum|\lambda_i|$, the sum of the absolute values of the adjacency eigenvalues, and there the inequality is true by the theorem of Kumar and Pragada quoted below.
+
+\section{A larger violation}
+The proof used only that few eigenvalues are smaller than $D$. By \eqref{two}, if at most $k$ eigenvalues are smaller than $D$, then $\LE\le2kD$, and the inequality is strict if one of them is positive.
+
+\begin{theorem}\label{lines}
+There is a connected graph with $n=63$, $\alpha=10$ and $\LE<90$, so that $\LE<1.7\,(n-\alpha)$.
+\end{theorem}
+\begin{proof}
+Let $S$ be the graph whose vertices are the $27$ lines on a smooth cubic surface, two lines being adjacent when they meet. It is strongly regular with degree $10$ and adjacency eigenvalues $10$, $1$ (multiplicity $20$) and $-5$ (multiplicity $6$), so its Laplacian eigenvalues are $0$, $9$ and $15$. At most six of the lines are pairwise disjoint, so $\alpha(S)=6$. Take $S$ and four disjoint copies of $K_9$, whose Laplacian eigenvalues are $0$ and $9$, and join one fixed line to one vertex of each copy. Then $n=27+36=63$ and $\alpha=6+4=10$. Without the four connecting edges exactly five eigenvalues are smaller than $9$, and with them at most five. The average degree is $D=(270+288+8)/63=566/63<9$. So $\LE<10D<90$, while $1.7\cdot53=90.1$.
+\end{proof}
+
+Without connectedness three copies of $K_9$ and no connecting edges are enough: then $n=54$, $D=9$, $\LE=8\cdot9=72$ and $2(n-\alpha)=2(54-9)=90$. The smallest disconnected example that we know is $C_5$ with four disjoint edges ($n=13$, $\alpha=6$, $\LE=13.85\ldots<14$).
+
+\section{What remains true}
+\begin{proposition}
+$\LE(G)\ge n-\alpha$ for every graph $G$.
+\end{proposition}
+\begin{proof}
+Kumar and Pragada \cite{KP} proved the old conjecture $E(G)\ge2(n-\alpha)$. Let $\|\cdot\|_1$ be the sum of the absolute values of the eigenvalues of a symmetric matrix, and let $\Delta$ be the diagonal matrix of the degrees $d_v$. Since $A=(\Delta-D I)-(L-D I)$,
+\[
+E=\|A\|_1\le\|\Delta-D I\|_1+\|L-D I\|_1=\sum_v|d_v-D|+\LE\le2\,\LE ,
+\]
+because the $d_v-D$ are the diagonal entries of $L-DI$ and $\sum_v|M_{vv}|\le\|M\|_1$ for every symmetric matrix $M$.
+\end{proof}
+
+So the largest constant $c$ with $\LE\ge c\,(n-\alpha)$ for all connected graphs satisfies $1\le c<1.7$. We do not know its value.
+
+\section{Remarks}
+\begin{itemize}
+\item According to \cite{Caz} the inequality had been tested on all connected graphs with at most $9$ vertices, on structured families with at most $60$ vertices, and by annealing with at most $16$ vertices. Our own random search found counterexamples with $18$ vertices and none with fewer, which proves nothing about smaller ones. An exhaustive computation over all cographs with at most $16$ vertices found no connected counterexample.
+\item \textbf{Lean.} Theorem~\ref{main} (for all $a\ge6$, with $\alpha=a$) is \texttt{LaplacianEnergy.row40\_false}, and Theorem~\ref{lines} (with $\alpha\le10$) is \texttt{LaplacianEnergy.seventeen\_tenths\_false}. In both cases the connecting edges are placed as described above. The proof there does not use the individual eigenvalues: it bounds the quadratic form of $L$ from below by $D$ times the squared distance to the space spanned by the indicator vectors of the pieces, plus the contribution of one connecting edge.
+\item The statement of row 40 is called N2b in \cite{Caz}, which reports that it was not found in the literature. In the sources that we checked on 23 December 2026 we found no earlier counterexample.
+\item This note, the proofs and the Lean code were written by an AI system (Claude). No mathematician has reviewed them.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Caz} T. Cazenave, \emph{Lemmas and Conjectures in Spectral Graph Theory}, \href{https://arxiv.org/abs/2611.03879}{arXiv:2611.03879}, version of 8 December 2026.
+\bibitem{KP} H. Kumar and S. Pragada, \emph{Energy and independence number}, \href{https://arxiv.org/abs/2607.19817}{arXiv:2607.19817}, July 2026.
+\end{thebibliography}
+\end{document}
