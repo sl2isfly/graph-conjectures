@@ -1,0 +1,212 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=24mm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\rad}{\operatorname{rad}}
+\title{The Randi\'c index, the second largest eigenvalue\\ and the radius of a graph}
+\author{Draft note, 23 December 2026}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Let $R(G)=\sum_{uv\in E}(d_ud_v)^{-1/2}$ be the Randi\'c index of a connected graph $G$ with at least two vertices and $\lambda_2(G)$ the second largest eigenvalue of its adjacency matrix. We prove
+$\lambda_2\le R-\sqrt{2/\rad(G)}$ and $\lambda_2\le R-\sqrt2/\rad(G)$, rows 2 and 3 of Table~1 of Cazenave's paper on machine-generated conjectures \cite{Caz}. For radius at least two both follow from the known inequality $\lambda_2\le R-1$. The new part is the case of radius one: $R\ge\lambda_2+\sqrt2$ for every graph with at least three vertices that has a vertex adjacent to all others, with equality for $K_1\vee 2K_a$. The proof reduces the inequality to fourteen polynomial inequalities in three real variables, each of which has an exact sum-of-squares certificate found by computer. The complete proof, including the known inequality, has been verified in Lean~4.
+\end{abstract}
+
+\section{Results}
+All graphs are finite and simple; $\lambda_1\ge\lambda_2\ge\dots$ are the eigenvalues of the adjacency matrix.
+\begin{theorem}\label{rows}
+Let $G$ be a connected graph with at least two vertices. Then
+\[
+\lambda_2(G)\le R(G)-\sqrt{\frac2{\rad(G)}}\qquad\text{and}\qquad\lambda_2(G)\le R(G)-\frac{\sqrt2}{\rad(G)} .
+\]
+\end{theorem}
+\begin{theorem}\label{cone}
+Let $G$ have at least three vertices, one of which is adjacent to all others. Then $R(G)\ge\lambda_2(G)+\sqrt2$.
+\end{theorem}
+For $G=K_1\vee2K_a$ we have $\lambda_2=a-1$ and $R=a-1+\sqrt2$, so $\sqrt2$ is best possible, for infinitely many graphs.
+\begin{theorem}[R. Maskrey \cite{Mas}, Theorem 31 in \cite{Caz}]\label{one}
+$R(G)\ge\lambda_2(G)+1$ for every connected graph with at least two vertices.
+\end{theorem}
+(The inequality is even strict.) Theorem~\ref{rows} follows: if $\rad(G)\ge2$, both $\sqrt{2/\rad(G)}$ and $\sqrt2/\rad(G)$ are at most $1$. If $\rad(G)=1$, some vertex is adjacent to all others, and Theorem~\ref{cone} applies unless $G=K_2$, where $\lambda_2=-1$ and $R=1$.
+Sections \ref{sec:cone} and \ref{sec:cells} prove Theorem~\ref{cone}. Section~\ref{sec:one} recalls why Theorem~\ref{one} is true.
+
+\section{Cones}\label{sec:cone}
+Let $G=K_1\vee H$, where $H$ has $N\ge2$ vertices and adjacency matrix $A$. Put $D_v=\deg_H(v)+1$ (the degree in $G$), $e=\sum_{v,w}A_{vw}=2|E(H)|$, $\lambda=\lambda_2(G)$ and $M=\lambda+1$. Then
+\begin{equation}\label{R}
+R=R(G)=\sum_v\frac1{\sqrt{ND_v}}+\frac12\sum_{v,w}\frac{A_{vw}}{\sqrt{D_vD_w}} .
+\end{equation}
+As $D_w\le N$, \eqref{R} is at least $\sum_v\frac{D_v+1}{2\sqrt{ND_v}}\ge\sum_v\frac1{\sqrt N}=\sqrt N$. So Theorem~\ref{cone} holds if $\lambda+\sqrt2\le\sqrt N$, and from now on
+\begin{equation}\label{big}
+\lambda>\sqrt N-\sqrt2\ge0 .
+\end{equation}
+Let $\tau=N/\lambda$ and $B=A+\frac1\lambda J$ with the all-ones matrix $J$.
+\begin{lemma}\label{two}
+There is a two-dimensional subspace of $\mathbb R^N$ on which $x^TBx\ge\lambda|x|^2$.
+\end{lemma}
+\begin{proof}
+On the span of two eigenvectors for $\lambda_1,\lambda_2$ the form of the adjacency matrix of $G$ is at least $\lambda|\cdot|^2$. For a vector $(x_0,x)$ in it, with $x_0$ at the apex and $S=\sum_vx_v$, this says $x^TAx+2x_0S\ge\lambda x_0^2+\lambda|x|^2$, hence $x^TBx\ge\lambda|x|^2+\bigl(S/\sqrt\lambda-\sqrt\lambda\,x_0\bigr)^2$. If $x=0$, then $0\ge\lambda x_0^2$, so $x_0=0$: the projection to $\mathbb R^N$ is injective.
+\end{proof}
+Let $b$ be the largest eigenvalue of $B$ and $E=b-\tau+1$. The vector of ones gives $e+N\tau\le bN$, that is,
+\begin{equation}\label{ray}
+N(E-1)-e\ge0,\qquad\text{in particular }E\ge1 .
+\end{equation}
+
+\subsection{At most two cliques}
+\begin{lemma}\label{cliques}
+If $H$ is a disjoint union of at most two complete graphs, then $R\ge\lambda+\sqrt2$.
+\end{lemma}
+\begin{proof}
+If $H$ is complete, then $x^TBx=-|x|^2$ for all $x$ with $\sum x_v=0$, which contradicts Lemma~\ref{two}. Let $H=K_a\cup K_c$, $a+c=N$, and let $S_a,S_c$ be the sums of the entries of $x$ over the two cliques. Then $x^TBx=S_a^2+S_c^2-|x|^2+(S_a+S_c)^2/\lambda$. On the space of Lemma~\ref{two} the map $x\mapsto(S_a,S_c)$ is injective, hence bijective, and $|x|^2\ge S_a^2/a+S_c^2/c$. So for all real $s,r$ (take $S_a=as$, $S_c=cr$)
+\[
+(\lambda+1)(as^2+cr^2)\le a^2s^2+c^2r^2+\tfrac1\lambda(as+cr)^2 ,
+\]
+which means $\lambda\le a$, $\lambda\le c$ and $M^2(a-\lambda)(c-\lambda)\ge ac$. Put $h=\frac N2$, $\mu=\frac{a-c}2$ and $g=h-M$. The last inequality reads $(h-g)^2\bigl((g+1)^2-\mu^2\bigr)\ge h^2-\mu^2$, where $g+1\geq|\mu|$ and $h-g>1$.
+If $g<0$, then $0\le(h-g)(g+1)\le h-g^2$ and the left side is less than $h^2-\mu^2$; so $g\ge0$. If $\delta:=\mu^2-g^2-2g$ were positive, the inequality would give $-(M+1)\delta\ge2g$, a contradiction; so $g^2+2g\ge\mu^2$.
+Let $\kappa=(\sqrt2-1)\mu^2/h^2$. Since $h\ge1$ and $|\mu|\le h$, we have $(1+\kappa)^2\le1+\mu^2/h^2\le1+\mu^2\le(1+g)^2$, so $g\ge\kappa$. On the other hand, with $r=\sqrt{1-\mu^2/h^2}=2\sqrt{ac}/N\in[0,1]$,
+\[
+\Bigl(\sqrt{\tfrac aN}+\sqrt{\tfrac cN}\Bigr)^2=1+r\ge\bigl(1+(\sqrt2-1)r^2\bigr)^2 ,
+\]
+because $r^2\le r$, $r^4\le r$ and $2(\sqrt2-1)+(\sqrt2-1)^2=1$. So $\sqrt{a/N}+\sqrt{c/N}\ge\sqrt2-\kappa\ge\sqrt2-g$, and by \eqref{R}
+\[
+R=\tfrac{a-1}2+\tfrac{c-1}2+\sqrt{\tfrac aN}+\sqrt{\tfrac cN}\ge h-1-g+\sqrt2=\lambda+\sqrt2 .\qedhere
+\]
+\end{proof}
+
+\subsection{Three eigenvalues}
+\begin{lemma}\label{three}
+Let $H$ not be a union of at most two complete graphs. Then $N\ge4$. If $0\le\nu\le\frac12$, and $\nu\le\frac13$ in the case $N=4$, then
+\begin{equation}\label{G}
+\Bigl(1+\frac2\lambda\Bigr)\bigl(N(E-1)-e\bigr)\le G_\nu:=NE-E^2-M^2-\tfrac19-2\nu\bigl(N-E-M+\tfrac13\bigr)+\nu^2(N-3).
+\end{equation}
+If $N=4$, then $E\ge\frac65$.
+\end{lemma}
+\begin{proof}
+Let $y_1\ge y_2\ge\dots\ge y_N$ be the eigenvalues of $B+I$. Then $y_1=b+1=E+\tau$, and $y_2\ge M$ by Lemma~\ref{two}. From $\operatorname{tr}B=\tau$ and $\operatorname{tr}B^2=e+\frac{2e}\lambda+\tau^2$ we get
+\[
+\sum_i(y_i-\nu)^2=e+\frac{2e}\lambda+\tau^2+2(1-\nu)\tau+(1-\nu)^2N .
+\]
+We claim that this is at least $(E+\tau-\nu)^2+(M-\nu)^2+(\frac13+\nu)^2$; expanding this inequality gives \eqref{G}.
+
+\emph{$H$ contains an induced path $pqr$.} The form of $B$ at $e_p-2e_q+e_r$ is $-8$, so $y_N\le1-\frac86=-\frac13$ and $(y_N-\nu)^2\ge(\frac13+\nu)^2$.
+
+\emph{Otherwise} $H$ is a union of $k\ge3$ complete graphs. If $x\ne0$ is an eigenvector of $B+I$ for $y\ne0$, then $x$ is constant on each clique (adjacent vertices have the same closed neighbourhood), so $D_vx_v+\frac1\lambda\sum_wx_w=yx_v$, and multiplication with $x_v$ and summation give $y|x|^2\ge\sum_vD_vx_v^2\ge|x|^2$. So every $y_i$ is $0$ or at least $1$. For three vertices $p,q,r$ in different cliques the form of $B+I$ on the span of $e_p,e_q,e_r$ is at least $|x|^2$, so $y_3\ge1$. As $\nu\le\frac12$, we get $\sum_{i\ge3}(y_i-\nu)^2\ge(1-\nu)^2+(N-3)\nu^2$, and this is at least $(\frac13+\nu)^2$ if $\nu\le\frac13$, or if $N\ge5$, because then the difference is at least $2(\nu-\frac23)^2$.
+
+In the first case $e\ge4$. In the second case $\nu=0$ gives, with $\frac{2e}\lambda\leq 2\tau(E-1)$ from \eqref{ray}, $E^2+M^2+1\le NE$. Since $H$ contains three vertices, $N\ge3$. For $N=3$ both cases contradict \eqref{big} (in the first case $E\ge\frac73$ and $\frac19+M^2\le3E-E^2\le\frac{14}9$, in the second $M^2\le\frac54$, but $M>1.31$). For $N=4$ we have $E\ge2$ in the first case, and $(E-2)^2\le3-M^2<\frac{16}{25}$ in the second, as $M>\frac{8}{5}-\frac1{50}$.
+\end{proof}
+
+\subsection{Two lower bounds}
+\begin{lemma}\label{main}
+Let $s>0$, $K\ge0$ and $\alpha=s^2\sqrt{E/N}$ be such that $\alpha\bigl(1+\frac2z\bigr)+2K(1+z)\ge\tau$ for all $z>0$. Then
+\[
+R\ge\sqrt{\frac NE}+\frac{(2s-1)e}{2Es^2}-\frac{\omega}{E^2s^2}\bigl(N(E-1)-e\bigr),\qquad\omega=K+\frac{K^2}{2E}+\frac{1-\alpha}2 .
+\]
+\end{lemma}
+\begin{proof}
+Let $z_v=\sqrt{D_v/E}$. For $A_{vw}=1$ we have $(D_vD_w)^{-1/2}=\frac1{Ez_vz_w}\ge\frac2{Es}-\frac{z_vz_w}{Es^2}$, so $R\ge\sum_v\frac1{\sqrt{NE}\,z_v}+\frac e{Es}-\frac{z^TAz}{2Es^2}$. With $k=K/E$ the inequality $(z+k\mathbf1)^TB(z+k\mathbf1)\le b\,|z+k\mathbf1|^2$, together with $\sum_wA_{vw}=Ez_v^2-1$ and $\bigl(\sum_v(z_v+k)\bigr)^2\ge2(1+k)N\sum_v(z_v+k)-(1+k)^2N^2$, gives
+\[
+z^TAz\le\sum_v\Bigl[(E-1)z_v^2+\tau(z_v-1)^2+2K(z_v-z_v^3)+\frac{K^2}E(1-z_v^2)\Bigr].
+\]
+Insert this and use $e=\sum_v(Ez_v^2-1)$, $N(E-1)-e=E\sum_v(1-z_v^2)$ and $E/\sqrt{NE}=\alpha/s^2$. Then $2Es^2$ times the difference of the two sides of the claim is at least
+\[
+\sum_v(z_v-1)^2\Bigl[\alpha\Bigl(1+\frac2{z_v}\Bigr)+2K(1+z_v)-\tau\Bigr]\ge0 .\qedhere
+\]
+\end{proof}
+The condition on $K$ is equivalent to $4\sqrt{\alpha K}+\alpha+2K\ge\tau$.
+\begin{lemma}\label{sparse}
+$\displaystyle R\ge\frac{e-N}{2b}+\frac{9N}{2(\lambda+2b)}$.
+\end{lemma}
+\begin{proof}
+Let $y_v=\sqrt{D_v}$ and $Y=\sum_vy_v$. As before (with $b$ in place of $Es$) $\frac12\sum\frac{A_{vw}}{y_vy_w}\ge\frac eb-\frac{y^TAy}{2b^2}$, and $y^TAy\le b|y|^2-\frac{Y^2}\lambda=b(e+N)-\frac{Y^2}\lambda$. Moreover $\sum_v\frac1{\sqrt N\,y_v}\ge\frac{N^2}{\sqrt N\,Y}$. With $q=Y/\sqrt N$ the sum of these bounds is
+\[
+\frac{e-N}{2b}+N\Bigl(\frac1q+\frac{q^2}{2b^2\lambda}\Bigr),
+\]
+and $\frac1{2q}+\frac1{2q}+\frac{q^2}{2b^2\lambda}\ge\frac32(b^2\lambda)^{-1/3}\ge\frac9{2(\lambda+2b)}$ by the inequality of arithmetic and geometric means, used twice.
+\end{proof}
+
+\section{Fourteen polynomial inequalities}\label{sec:cells}
+Let now $H$ not be a union of at most two complete graphs. It remains to compare real numbers. Let
+\[
+t=\frac N{2E},\qquad X=\frac N{2\lambda}=\frac{tE}\lambda .
+\]
+The bounds of Lemmas \ref{main} and \ref{sparse} increase with $e$, so by \eqref{G} we may replace $N(E-1)-e$ by $\frac{\lambda}{\lambda+2}G_\nu$ there. We take $K=a_1X-a_0$. The bound of Lemma~\ref{main} contains $t$ also as $\sqrt{N/E}=\sqrt{2t}$ and $\sqrt{E/N}=1/\sqrt{2t}$, which we replace by polynomial bounds, namely
+\[
+\sqrt t\ge\tfrac18(3+6t-t^2)\ (t\ge1),\qquad\sqrt t\ge\tfrac12(3t-t^2),\qquad\frac1{\sqrt t}\ge\tfrac32p-\tfrac12p^3t\quad(p\ge0)
+\]
+or by a chord of $\sqrt t$, and $\sqrt2$ by $\frac{17}{12}$, $\frac75$ or $\frac{141}{100}$. After multiplication with a positive factor, $R\ge\lambda+\sqrt2$ then follows from an inequality $P\ge0$ with a polynomial $P\in\mathbb Q[t,E,\lambda]$ of degree at most $8$ (for Lemma~\ref{sparse}: $P\in\mathbb Q[b-\tau,\lambda,\tau]$ of degree $4$). The known constraints are
+\[
+E\ge1,\quad\lambda>0,\quad N\ge4,\quad\bigl(\lambda+\tfrac{17}{12}\bigr)^2\ge N,\quad G_\nu\ge0,
+\]
+where the fourth one comes from \eqref{big} and the last one from \eqref{ray} and \eqref{G}. Table~\ref{cells} lists the regions.
+
+\begin{table}[ht]
+\centering\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{llllll}
+\toprule
+cell & $t$ & further conditions & $s$ & $K$ & $\nu$\\
+\midrule
+A0a & $\le1$ & $X\le4$ & $1$ & $0.483X-0.378$ & $0$\\
+A0b & $\le1$ & $X\ge4$ & $1$ & $X-2.4$ & $0$\\
+A1 & $[1,1.9]$ & $X\le1.6$ & $1$ & $0.365X-0.155$ & $(t-1)/2$\\
+A2 & $[1,1.9]$ & $1.6\le X\le3$ & $1$ & $0.553X-0.458$ & $(t-1)/2$\\
+A3 & $[1,1.9]$ & $3\le X\le6$ & $1$ & $0.668X-0.817$ & $(t-1)/2$\\
+A4 & $[1,1.9]$ & $X\ge6$ & $1$ & $X-2.8$ & $(t-1)/2$\\
+B1a & $[1.9,3]$ & $X\le2$, $N\le33$ & $4/3$ & $0.491X-0.276$ & $1/2$\\
+B1b & $[3,6]$ & $X\le2$, $N\le33$ & $4/3$ & $0.491X-0.276$ & $1/2$\\
+B2a & $[1.9,2.5]$ & $2\le X\le3.9$, $N\le33$ & $3/2$ & $0.581X-0.557$ & $1/2$\\
+B2b & $[2.5,4]$ & $2\le X\le3.6$, $N\le24$ & $3/2$ & $0.581X-0.557$ & $1/2$\\
+B2c & $[4,6]$ & $2\le X\le3.6$, $N\le24$ & $3/2$ & $0.581X-0.557$ & $1/2$\\
+B2d & $[6,12]$ & $2\le X\le3.6$, $N\le24$ & $3/2$ & $0.608X-0.549$ & $1/2$\\
+C1 & $\ge1.9$ & $N\ge33$ & \multicolumn{2}{l}{Lemma~\ref{sparse}} & $1/2$\\
+C2 & $\ge2.5$ & $24\le N\le33$ & \multicolumn{2}{l}{Lemma~\ref{sparse}} & $1/2$\\
+\bottomrule
+\end{tabular}
+\caption{The regions and the constants.}\label{cells}
+\end{table}
+
+\emph{The regions cover everything.} $G_0\ge0$ gives $M^2\le NE-E^2\le\frac{N^2}4$, so $X>1$, and $E\le N$, so $t\ge\frac12$. For $t\le1.9$ and for $t\ge1.9$, $N\ge33$ there is nothing to check. If $4\le N\le33$, then $\lambda\ge\sqrt N-\frac{17}{12}$ gives $X\le3.9$, and if $4\le N\le24$, it gives $X\le3.6$; moreover $E\ge1$ gives $t\le12$ in the latter case. Finally, $t\ge6$, $X\le2$, $N\le24$ is impossible: $M^2\le NE\le\frac{N^2}{12}$ and $M\ge\frac N4+1$ imply $N>25$. The restriction on $\nu$ in Lemma~\ref{three} is satisfied: for $N=4$ we have $t=2/E\le\frac53$, so $\nu=0$ or $\nu=\frac{t-1}2\le\frac13$. The condition on $K$ in Lemma~\ref{main} is a quadratic inequality in $X$ (with $\alpha$ replaced by its smallest value in the cell, up to rounding), which is checked at the ends of the interval for $X$.
+
+\emph{The certificates.} For each cell there is an identity
+\[
+P=\sum_km_k\sigma_k ,
+\]
+in which every $m_k$ is a product of at most two of the polynomials that are nonnegative in the cell and every $\sigma_k$ is a sum of squares of polynomials with rational coefficients, with positive rational weights. There are between $5$ and $13$ multipliers $m_k$ per cell. The identities were found by semidefinite programming in floating point arithmetic and then rounded so that they hold exactly. They are printed, with integer coefficients, in the files \texttt{Cell*.lean}; the Lean kernel expands both sides and compares the coefficients. Together with Lemma~\ref{cliques} this proves Theorem~\ref{cone}.\hfill$\qed$
+
+\section{The inequality $R\ge\lambda_2+1$}\label{sec:one}
+We sketch a variant of Maskrey's proof in \cite{Caz}. Let $G$ be connected with $n\ge2$ vertices and $m$ edges, $L=\lambda_1$ and $c=\max(\lambda_2,0)$. The main ingredient is the theorem of Liu, Tang and Zhang \cite[Theorem~2.1]{LTZ}: \emph{if $M$ is a positive semidefinite matrix with nonnegative entries, indexed by the vertices, then}
+\[
+4\Bigl(\sum_{uv\in E}\sqrt{M_{uv}}\Bigr)^2\le(2m-n+1)\sum_{u,v}M_{uv} .
+\]
+Let $x,y$ be orthonormal eigenvectors for $\lambda_1,\lambda_2$ and apply this to $M_{uv}=(Lx_ux_v+cy_uy_v)^2$: the double sum on the right is $L^2+c^2$, and $2\sum_{uv\in E}\sqrt{M_{uv}}\ge L^2+c\lambda_2=L^2+c^2$. So $L^2+c^2\le2m-n+1$. Next, $\sum_i(\lambda_i+1)^2=2m+n\le nL+n$ gives $(L+1)^2+(\lambda_2+1)^2\le n(L+1)$, hence $2(c+1)\le n$. Therefore
+\[
+2m\ge L^2+c^2+n-1\ge L^2+(c+1)^2\ge2L(c+1) ,
+\]
+and $R\ge m/L$ (Favaron, Mah\'eo and Sacl\'e \cite{FMS}; it also follows as in the proof of Lemma~\ref{main}) gives $R\ge c+1$.
+
+\section{Formal verification}
+The Lean~4 files are in the directory \texttt{GraphConjectures/LambdaTwo} of the repository that contains this note. The main statements are \texttt{row2}, \texttt{row3}, \texttt{lambda2\_add\_sqrt\_two\_le} (Theorem~\ref{cone}) and \texttt{lambda2\_add\_one\_le} (Theorem~\ref{one}) in \texttt{Main.lean}; $\lambda_2$ is the entry with index $1$ of Mathlib's decreasing list of eigenvalues of the adjacency matrix. The theorem of Liu, Tang and Zhang is proved in \texttt{SquareEnergy.lean}, following their proof; nothing is assumed. Only the standard axioms of Lean are used, and all computations run in the kernel.
+
+\section*{Prior work and provenance}
+The two inequalities of Theorem~\ref{rows} are listed in the copy of \cite{Caz} that we used (dated 15 December 2026) among the conjectures that resisted. Theorem~\ref{one} is conjecture \#643 of Cazenave's list; it was proved by R.~Maskrey \cite{Mas} in November 2026, and a Lean proof was announced by Nullius Labs \cite{Nul}. The theorem it rests on is due to Liu, Tang and Zhang, who also have a Lean proof of their main theorem. For Theorem~\ref{cone} we found no earlier proof in searches on 22 and 23 December 2026, but the searches were not exhaustive. A Zenodo record on $R-\lambda_2$ for graphs of fixed radius (25122428, 12 December 2026) had been removed by Zenodo when we tried to read it; the summary that search engines still show only mentions radius at least two.
+
+The proof, the certificates and the Lean code were produced by an AI system (Claude, Anthropic) on 22 and 23 December 2026. No mathematician has reviewed them.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}
+\bibitem{Caz} T. Cazenave, Lemmas and conjectures in spectral graph theory, arXiv:2611.03879 (2026).
+\bibitem{FMS} O. Favaron, M. Mah\'eo, J.-F. Sacl\'e, Some eigenvalue properties in graphs (conjectures of Graffiti~II), \emph{Discrete Math.} 111 (1993) 197--220.
+\bibitem{LTZ} Y. Liu, Q. Tang, S. Zhang, The positive and negative square-energy conjecture, arXiv:2607.18031 (2026).
+\bibitem{Mas} R. Maskrey, A sharp bound for the Randi\'c index and the second adjacency eigenvalue, note, 21 November 2026 (personal communication, cited in \cite{Caz}).
+\bibitem{Nul} Nullius Labs, Lean-verified result on conjecture \#643, 26 November 2026, \url{https://nulliuslabs.com/results/randic-lambda2-plus-one/} (cited in \cite{Caz}).
+\end{thebibliography}
+\end{document}
