@@ -15,7 +15,7 @@
 \DeclareMathOperator{\diam}{diam}
 \newcommand{\hf}{\tfrac12}
 \title{The Randi\'c index, the maximum degree, and the radius of a graph}
-\author{Draft note, 22 December 2026 (third version, verified in Lean~4)}
+\author{Draft note, 23 December 2026 (fourth version, verified in Lean~4)}
 \date{}
 \begin{document}
 \maketitle
@@ -25,7 +25,7 @@ Let $R(G)=\sum_{uv\in E}(d_ud_v)^{-1/2}$ be the Randi\'c index of a connected gr
 \[
 R(G)\ \ge\ \rad(G)+\sqrt\Delta-\tfrac32 ,\qquad\qquad R(G)\ \ge\ \tfrac12\diam(G)+\sqrt\Delta-1 .
 \]
-The second bound is attained by all stars and paths with at least three vertices; for $\Delta\ge3$ it improves the bound $\frac12\diam(G)+\sqrt2-1$ of Yang and Lu. The first one gives $R(G)>\rad(G)+0.23$ if $\Delta\ge3$, and so another proof of the inequality $R\ge\rad$ that Ili\'c proved in December 2026 for all connected graphs except paths with an even number $n\ge4$ of vertices. Two entries of Cazenave's table of machine-generated conjectures follow: $\rad\le1+R-\log\lambda_1$ (row 11) and $\diam\le2R-\log\lambda_1$ (row 22, already settled by others). A third entry, $\rad\le R+\max_v\sqrt[8]{\tau_v}$ with $\tau_v=d_v/(n-d_v)$ (row 36), is false: its counterexamples are exactly the paths with an even number $n\ge681\,837\,570$ of vertices. The two inequalities, rows 11 and 22, and the list of all counterexamples to row 36 have been verified in Lean~4 with Mathlib.
+The second bound is attained by all stars and paths with at least three vertices; for $\Delta\ge3$ it improves the bound $\frac12\diam(G)+\sqrt2-1$ of Yang and Lu. The first one gives $R(G)>\rad(G)+0.23$ if $\Delta\ge3$, and so another proof of the inequality $R\ge\rad$ that Ili\'c proved in December 2026 for all connected graphs except paths with an even number $n\ge4$ of vertices. One entry of Cazenave's table of machine-generated conjectures follows: $\rad\le1+R-\log\lambda_1$ (row 11). Another entry, $\rad\le R+\max_v\sqrt[8]{\tau_v}$ with $\tau_v=d_v/(n-d_v)$ (row 36), is false: its counterexamples are exactly the paths with an even number $n\ge681\,837\,570$ of vertices. The two inequalities, row 11, and the list of all counterexamples to row 36 have been verified in Lean~4 with Mathlib.
 \end{abstract}
 
 \section{Results}
@@ -44,10 +44,10 @@ Let $G$ be a connected graph with at least one edge and maximum degree $\Delta$.
 With \eqref{rho} this contains the two inequalities of the abstract. Stars with $\Delta\ge2$ ($R=\sqrt\Delta$, $\rho=2$), paths on $n\ge3$ vertices ($R=\frac{n-3}2+\sqrt2$, $\rho=n-1$) and the triangle with a leaf attached to each vertex ($R=1+\sqrt3$, $\rho=4$) attain the bound.
 
 \begin{corollary}\label{R11}
-Let $\lambda_1$ be the largest eigenvalue of the adjacency matrix of the connected graph $G$ and $\log$ the natural logarithm. Then $\rad(G)\le1+R(G)-\log\lambda_1$ and $\diam(G)\le2R(G)-\log\lambda_1$. If $\Delta\ge3$, then $R(G)>\rad(G)$.
+Let $\lambda_1$ be the largest eigenvalue of the adjacency matrix of the connected graph $G$ and $\log$ the natural logarithm. Then $\rad(G)\le1+R(G)-\log\lambda_1$. If $\Delta\ge3$, then $R(G)>\rad(G)$.
 \end{corollary}
 \begin{proof}
-$\lambda_1\le\Delta$; $\log\Delta=2\log\sqrt\Delta\le2\sqrt\Delta-2$; and $\log\Delta=2\log\frac{\sqrt\Delta}2+2\log2\le\sqrt\Delta-2+2\log2<\sqrt\Delta-\frac12$. If $\Delta\ge3$, then $\sqrt\Delta>\frac32$.
+$\lambda_1\le\Delta$, and $\log\Delta=2\log\frac{\sqrt\Delta}2+2\log2\le\sqrt\Delta-2+2\log2<\sqrt\Delta-\frac12$. If $\Delta\ge3$, then $\sqrt\Delta>\frac32$.
 \end{proof}
 \begin{corollary}\label{R36}
 For a connected graph $G$ with $n\ge2$ vertices let $\tau_v=d_v/(n-d_v)$. The inequality $\rad(G)\le R(G)+\max_v(\sqrt{\tau_v})^{1/4}$ fails if and only if $G$ is a path with an even number $n\ge681\,837\,570$ of vertices.
@@ -240,9 +240,9 @@ R(G)\ge\frac{N-1}3+\frac s{\sqrt5}-\Bigl(\frac1{15}+\frac{16}3\beta\Bigr)\Delta\
 In both cases $c$ and any other vertex $y$ of $F$ are adjacent or have a common neighbour in $F$: one of their degrees in $F$ is at least $6$, the other one at least $4$, and $6+4+2>8$. The leaves have distance at most $2$ from $c$, too. So $\rho\le4$, a contradiction. This completes the proof of Theorem~\ref{T}.\qed
 
 \section*{Verification, provenance, other work}
-\textbf{Lean.} The accompanying Lean~4 project (Lean 4.37.1, Mathlib 4.37.1) contains Theorem~\ref{T} as \texttt{RandicRadius.randic\_ge}, the two inequalities of the abstract as \texttt{randic\_ge\_radius} and \texttt{randic\_ge\_dist}, Corollary~\ref{R11} as \texttt{row11}, \texttt{row22} and \texttt{radius\_lt\_randic}, and Corollary~\ref{R36} as \texttt{Row36.row36\_iff}. Only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used.
+\textbf{Lean.} The accompanying Lean~4 project (Lean 4.37.1, Mathlib 4.37.1) contains Theorem~\ref{T} as \texttt{RandicRadius.randic\_ge}, the two inequalities of the abstract as \texttt{randic\_ge\_radius} and \texttt{randic\_ge\_dist}, Corollary~\ref{R11} as \texttt{row11} and \texttt{radius\_lt\_randic}, and Corollary~\ref{R36} as \texttt{Row36.row36\_iff}. Only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used.
 
-\textbf{Other work.} Yang and Lu \cite{YL} proved $R\ge\frac12\diam+\sqrt2-1$, sharpening $R\ge\frac12\diam$ of Dvo\v{r}\'ak, Lidick\'y and \v{S}krekovski \cite{DLS}. Ili\'c \cite{Il} proved $R\ge\rad$ for all connected graphs except even paths, which contains Fajtlowicz's conjecture $R\ge\rad-1$; his proof was not used and not seen in full by us. Rows 11, 22 and 36 refer to Table~1 of \cite{Caz} (version of December 2026). For row 22 a proof of $\diam+\log\Delta\le2R$ was published on Zenodo on 13 December 2026 \cite{Z}; we know it only from its public description. We did not find rows 11 and 36, or Theorem~\ref{T}, in the sources that we looked at, but the search was not exhaustive.
+\textbf{Other work.} Yang and Lu \cite{YL} proved $R\ge\frac12\diam+\sqrt2-1$, sharpening $R\ge\frac12\diam$ of Dvo\v{r}\'ak, Lidick\'y and \v{S}krekovski \cite{DLS}. Ili\'c \cite{Il} proved $R\ge\rad$ for all connected graphs except even paths, which contains Fajtlowicz's conjecture $R\ge\rad-1$; his proof was not used and not seen in full by us. Rows 11 and 36 refer to Table~1 of \cite{Caz} (version of December 2026). We did not find rows 11 and 36, or Theorem~\ref{T}, in the sources that we looked at, but the search was not exhaustive.
 
 \textbf{Provenance.} The statements, proofs, programs and the formalisation were produced by an AI system (Claude, Anthropic) on 22 December 2026 at the request of a user who wanted to use up his tokens. No mathematician has refereed the text.
 
@@ -251,6 +251,5 @@ In both cases $c$ and any other vertex $y$ of $F$ are adjacent or have a common 
 \bibitem{DLS} Z. Dvo\v{r}\'ak, B. Lidick\'y, R. \v{S}krekovski, Randi\'c index and the diameter of a graph, \emph{European J. Combin.} 32 (2011) 434--442.
 \bibitem{Il} A. Ili\'c, The Randi\'c index and the radius of a graph, arXiv:2612.21083 (2026).
 \bibitem{YL} Y. Yang, L. Lu, The Randi\'c index and the diameter of graphs, \emph{Discrete Math.} 311 (2011) 1333--1343; arXiv:1104.0426.
-\bibitem{Z} \emph{A logarithmic maximum-degree refinement of the Randi\'c diameter bound}, Zenodo, record 25144150 (13 December 2026).
 \end{thebibliography}
 \end{document}

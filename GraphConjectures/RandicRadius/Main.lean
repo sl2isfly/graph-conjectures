@@ -8,9 +8,8 @@ For a connected graph `G` with at least two vertices, Randić index `R`, maximum
 
 * `R ≥ d(a, b)/2 + √Δ - 1` for all vertices `a`, `b`;
 * `R ≥ rad + √Δ - 3/2`;
-* `rad ≤ 1 + R - log λ` and `diam ≤ 2 R - log λ` for every positive eigenvalue `λ` of the adjacency matrix, in particular the
-  largest one.  These are rows 11 and 22 of Table 1 of T. Cazenave, *Lemmas and conjectures in spectral graph theory*,
-  arXiv:2611.03879.
+* `rad ≤ 1 + R - log λ` for every positive eigenvalue `λ` of the adjacency matrix, in particular the largest one.  This is row 11
+  of Table 1 of T. Cazenave, *Lemmas and conjectures in spectral graph theory*, arXiv:2611.03879.
 -/
 
 open Finset SimpleGraph
@@ -142,14 +141,6 @@ theorem eigenvalue_le [DecidableRel G.Adj] {μ : ℝ}
       _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, G.card_neighborFinset_eq_degree]
   exact le_of_mul_le_mul_right h2 hx0
 
-/-- `log d ≤ 2 √d - 2` -/
-theorem log_le_two {d : ℝ} (hd : 0 < d) : Real.log d ≤ 2 * √d - 2 := by
-  have h1 : 0 < √d := Real.sqrt_pos.2 hd
-  have h2 := Real.log_le_sub_one_of_pos h1
-  have h3 : Real.log d = 2 * Real.log √d := by
-    rw [Real.log_sqrt hd.le]; ring
-  linarith
-
 /-- `log d ≤ √d - 1/2` -/
 theorem log_le_half {d : ℝ} (hd : 0 < d) : Real.log d ≤ √d - 1 / 2 := by
   have h1 : 0 < √d := Real.sqrt_pos.2 hd
@@ -171,19 +162,6 @@ theorem row11 [DecidableRel G.Adj] (hG : G.Connected) [Nontrivial V] {μ : ℝ}
   have h3 := Real.log_le_log h0 hx
   linarith
 
-/-- **Row 22 of Cazenave's table**: `diam ≤ 2 R - log λ`. -/
-theorem row22 [DecidableRel G.Adj] (hG : G.Connected) [Nontrivial V] {μ : ℝ}
-    (hμ : Module.End.HasEigenvalue (G.adjMatrix ℝ).mulVecLin μ) (h0 : 0 < μ) :
-    (G.diam : ℝ) ≤ 2 * randic G - Real.log μ := by
-  obtain ⟨x, hx⟩ := eigenvalue_le hμ
-  rw [abs_of_pos h0] at hx
-  obtain ⟨a, b, hab⟩ := G.exists_dist_eq_diam
-  have h1 := randic_ge_dist hG a b x
-  rw [hab] at h1
-  have h2 := log_le_two (h0.trans_le hx)
-  have h3 := Real.log_le_log h0 hx
-  linarith
-
 /-- Ilić's theorem for graphs that are not paths or cycles: `R > rad` if some degree is at least three. -/
 theorem radius_lt_randic [DecidableRel G.Adj] (hG : G.Connected) [Nontrivial V] {x : V} (hx : 3 ≤ G.degree x) :
     (G.radius.toNat : ℝ) < randic G := by
@@ -198,7 +176,6 @@ theorem radius_lt_randic [DecidableRel G.Adj] (hG : G.Connected) [Nontrivial V] 
 #print axioms randic_ge_dist
 #print axioms randic_ge_radius
 #print axioms row11
-#print axioms row22
 #print axioms radius_lt_randic
 
 end RandicRadius
