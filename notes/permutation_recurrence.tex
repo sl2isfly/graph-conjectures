@@ -1,0 +1,132 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=24mm]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\title{Another proof of the Kauers--Koutschan recurrence\\ for permutations with $\pi(i+2)\ne\pi(i)+2$}
+\author{Draft note, 23 December 2026}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Let $a(n)$ be the number of permutations $\pi$ of $n$ consecutive integers with $\pi(i+2)\ne\pi(i)+2$ for all $i$ (OEIS A189281). Kauers and Koutschan guessed a linear recurrence of order $8$ and degree $11$ for $a(n)$, and Spahn and Zeilberger asked for a proof. \emph{The first proof was published by C. Davis in November 2026 \cite{Dav}, together with a Lean formalization.} We found the proof below before we knew of his. It leads to the same closed formula by a different route: the largest value is inserted step by step, and a product formula for Chebyshev-like polynomials replaces the Schur functions. It has been verified in Lean~4 as well.
+\end{abstract}
+
+\section{Result}
+Let $f_0=1$ and $f_{j+1}=1-(j+1)f_j$, so $f_j=(-1)^jd_j$ with the number $d_j$ of derangements of $j$ objects. For $K\ge0$ put
+\[
+G(K)=\sum_{j=0}^{K-1}\frac{f_{2K-j}-f_j}{2K-2j},\qquad
+H(K)=\sum_{j=0}^{K}\frac{f_{2K+1-j}-f_j}{2K+1-2j}.
+\]
+
+\begin{theorem}\label{closed}
+For $N\ge2$
+\begin{align*}
+a(2N)&=-H(N)+4G(N)-6H(N-1)+4G(N-1)-H(N-2)-4(f_{N-1}-f_N),\\
+a(2N+1)&=G(N+1)-4H(N)+6G(N)-4H(N-1)+G(N-1)-2(f_{N-1}-f_{N+1}).
+\end{align*}
+\end{theorem}
+
+\begin{theorem}\label{rec}
+$\sum_{i=0}^{8}p_i(n)\,a(n+i)=0$ for all $n\ge0$ with the polynomials $p_i$ guessed by Kauers and Koutschan \cite{KK}.
+\end{theorem}
+
+The polynomials are printed in the OEIS entry and in the Lean file \texttt{Perm22/Theorem.lean}.
+
+\section{Two lists instead of a permutation}
+Number positions and values from $0$, and list the even numbers before the odd ones, both for the positions and for the values. Then $\pi(i+2)=\pi(i)+2$ becomes $\sigma(p+1)=\sigma(p)+1$, where neither $p$ and $p+1$ nor the two values are separated by the cut between even and odd. With $h=\lceil n/2\rceil$ this says: $a(n)$ is the number of pairs $(x,y)$ of lists that contain each of $0,\dots,n-1$ exactly once, such that $x$ has length $h$ and no value $v\ne h-1$ is immediately followed by $v+1$ in $x$ or in $y$. (This bijection is due to Matsuo and was used by Spahn and Zeilberger \cite{SZ}.)
+
+Let $\mathcal G$ be a set of values and call $v\,(v+1)$ \emph{bad} if $v\in\mathcal G$. For a list $x$ let $\theta_u(x)$ be the product of a factor $u$ for each entry, except that the second entry of a bad pair gives $u-1$. For $u=1$ this is $1$ if there is no bad pair and $0$ otherwise.
+
+\begin{lemma}\label{ins}
+Let all entries of $x$ be at most $N$. The sum of $\theta_u(x')$ over the lists $x'$ obtained by inserting $N+1$ into $x$ is $u\,\frac{d}{du}\bigl(u\,\theta_u(x)\bigr)-\varepsilon\,\theta_u(x)$, where $\varepsilon=1$ if $N\in x$ and $N\in\mathcal G$, and $\varepsilon=0$ otherwise.
+\end{lemma}
+\begin{proof}
+Let $\theta_u(x)=u^\alpha(u-1)^\beta$. At the end of $x$ and in front of the $\alpha$ entries with factor $u$ the insertion multiplies the weight by $u$; in front of the $\beta$ others it destroys a bad pair and multiplies by $u\cdot\frac{u}{u-1}$. The sum is $u\bigl((\alpha+1)+\beta\frac{u}{u-1}\bigr)\theta_u(x)=u\,(u\,\theta_u(x))'$. If $N\in x$ and $N\in\mathcal G$, the insertion right after $N$ creates a bad pair and its factor is $u-1$ instead of $u$.
+\end{proof}
+
+Let $\Omega^{(1)}_n$ and $\Omega^{(2)}_n$ be the sums of $t_1^{|x|}t_2^{|y|}\theta_{u_1}(x)\,\theta_{u_2}(y)$ over all pairs $(x,y)$ made of $0,\dots,n$, where the largest value $n$ is in $x$ or in $y$, respectively. By Lemma~\ref{ins}
+\[
+\Omega^{(i)}_{n+1}=t_iu_i\,\partial_{u_i}\bigl(u_i(\Omega^{(1)}_n+\Omega^{(2)}_n)\bigr)-[n\in\mathcal G]\,t_i\,\Omega^{(i)}_n .
+\]
+The linear map $B(u_1^iu_2^j)=i!\,j!\,u_1^iu_2^j$ satisfies $B(u_iq)=u_i\partial_{u_i}(u_iB(q))$. Hence $\Omega^{(i)}_n=B(W^{(i)}_n)$ with
+\begin{equation}\label{W}
+W^{(i)}_0=t_iu_i,\qquad W^{(i)}_{n+1}=t_iu_i\bigl(W^{(1)}_n+W^{(2)}_n\bigr)-[n\in\mathcal G]\,t_i\,W^{(i)}_n .
+\end{equation}
+Put $u_1=u_2=1$ and let $L$ be the linear functional with $L(u_1^iu_2^j)=i!\,j!$. The generating function by $t_1^{|x|}t_2^{|y|}$ of the pairs made of $0,\dots,n$ without a bad pair is $L\bigl(W^{(1)}_n+W^{(2)}_n\bigr)$.
+
+\section{Solving the recursion}
+Let
+\[
+b=t_1(1-u_1)+t_2(1-u_2),\quad c=t_1t_2(1-u_1-u_2),\quad s_0=1,\ s_1=b,\ s_{m+2}=b\,s_{m+1}-c\,s_m .
+\]
+If $\mathcal G$ contains all values, an induction gives $W^{(i)}_{n+1}=(-1)^{n+1}t_iu_i(s_{n+1}-t_{3-i}s_n)$, and therefore
+\[
+W^{(1)}_{n+1}+W^{(2)}_{n+1}=(-1)^n\tau_n,\qquad \tau_n=s_{n+2}-(t_1+t_2)s_{n+1}+t_1t_2s_n .
+\]
+In our case only $h-1$ is missing in $\mathcal G$. In the step from $n=h-1$ to $n=h$ the last term of \eqref{W} is absent, so the recursion starts again with the factor $W^{(1)}_{h-1}+W^{(2)}_{h-1}$. With $h=k+2$ and $n=k+m+4$ we get
+\begin{equation}\label{prod}
+a(n)=(-1)^{n}\,[t_1^{h}t_2^{n-h}]\;L(\tau_k\,\tau_m).
+\end{equation}
+\begin{lemma}\label{mom}
+For all $k,l,m\ge0$
+\[
+{\rm(a)}\ \ s_k\,s_{k+l}=\sum_{j=0}^kc^j\,s_{2(k-j)+l},\qquad
+{\rm(b)}\ \ (m+1)\,L(c^ks_m)=(f_k-f_{k+m+1})\,(t_1t_2)^k\sum_{i=0}^mt_1^i\,t_2^{m-i}.
+\]
+\end{lemma}
+\begin{proof}
+(a) follows by induction from $s_{k+1}s_{k+1+l}=s_{2k+2+l}+c\,s_ks_{k+l}$. For (b) let $p_0=2$, $p_1=b$, $p_{m+2}=b\,p_{m+1}-c\,p_m$ and $D=\partial_{u_1}-\partial_{u_2}$. As $Db=-(t_1-t_2)$ and $Dc=0$, we have $D(c^kp_{m+1})=-(t_1-t_2)(m+1)\,c^ks_m$. Integration by parts, $L(\partial_{u_i}q)=L(q)-L(q|_{u_i=0})$, gives
+\[
+-(t_1-t_2)(m+1)L(c^ks_m)=L(c^kp_{m+1}|_{u_2=0})-L(c^kp_{m+1}|_{u_1=0}).
+\]
+For $u_2=0$ we have $b=t_1(1-u_1)+t_2$ and $c=t_1t_2(1-u_1)$, so $p_{m+1}=t_1^{m+1}(1-u_1)^{m+1}+t_2^{m+1}$. Integration by parts also gives $L((1-u_1)^j)=f_j$. So the first term on the right is $(t_1t_2)^k(t_1^{m+1}f_{k+m+1}+t_2^{m+1}f_k)$, and by symmetry the second one is $(t_1t_2)^k(t_2^{m+1}f_{k+m+1}+t_1^{m+1}f_k)$.
+\end{proof}
+
+By Lemma~\ref{mom} the coefficient of $t_1^ht_2^{2k+l-h}$ in $L(s_ks_{k+l})$ is
+\[
+\sum_j\frac{f_j-f_{2k+l+1-j}}{2k+l+1-2j}\qquad(0\le j\le\min(k,h,2k+l-h)),
+\]
+which is $-G$ or $-H$ of $\lfloor(2k+l+1)/2\rfloor$, up to a missing last term. Expanding the two factors $\tau$ in \eqref{prod}, once with $m=k$ and once with $m=k-1$, gives nine products $s_is_j$ each and proves Theorem~\ref{closed}.
+
+\section{The recurrence}
+Let $\Phi(m)=f_0+\dots+f_m$. Then
+\begin{align*}
+G(K+1)&=-(K+1)\,G(K)-f_{2K+1}-\tfrac12\Phi(2K)+\tfrac12f_K,\\
+H(K+1)&=-(K+\tfrac32)\,H(K)-f_{2K+2}-\tfrac12\Phi(2K+1).
+\end{align*}
+Indeed, let $M=2K$ or $M=2K+1$. In the sum for $M+2$ the term with $j=0$ is $(f_{M+2}-1)/(M+2)=-f_{M+1}$, and for $x=f_{M-j}$, $y=f_j$ the term with $j+1$ is
+\[
+\frac{-(M+1-j)x+(j+1)y}{M-2j}=-\Bigl(\frac M2+1\Bigr)\frac{x-y}{M-2j}-\frac{x+y}2 .
+\]
+
+\begin{proof}[Proof of Theorem~\ref{rec}]
+By these formulas and $f_{j+1}=1-(j+1)f_j$ the values $a(2N+4),a(2N+5),\dots,a(2N+13)$ are linear combinations of
+\[
+G(N),\quad H(N),\quad f_N,\quad f_{2N},\quad\Phi(2N),\quad1
+\]
+whose coefficients are polynomials in $N$ that do not depend on anything else. Insert them into $\sum_ip_i(n)a(n+i)$ for $n=2N+4$ and for $n=2N+5$. In both cases all six coefficients are identically zero; this is an identity between explicit polynomials in one variable (of degree at most $21$), which a computer algebra system and Lean's \texttt{ring} confirm. For $n\le3$ use $a(0),\dots,a(11)=1,1,2,5,18,75,410,2729,20906,181499,1763490,18943701$.
+\end{proof}
+
+\section{Remarks}
+\begin{itemize}
+\item \textbf{Priority.} Davis's proof \cite{Dav} (21 November 2026, Lean version 26 November 2026) uses inclusion--exclusion, a random matrix with a unitarily invariant distribution and Schur's lemma. His formulas (3) and (4) are equivalent to Theorem~\ref{closed}. He also proves the equivalent recurrence of order $13$ in the form given by van Hoeij. According to his text, the donation that Spahn and Zeilberger promised for the first proof had not yet been decided.
+\item \textbf{Lean.} \texttt{Perm22.count\_even}, \texttt{Perm22.count\_odd} (Theorem~\ref{closed}), \texttt{Perm22.f\_eq} (the numbers $f_j$ are derangement numbers up to sign) and \texttt{Perm22.recurrence} (Theorem~\ref{rec}); about $1500$ lines in \texttt{GraphConjectures/Perm22}.
+\item This note, the proof and the Lean code were written by an AI system (Claude). No mathematician has reviewed them.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Dav} C. Davis, \emph{Kauers--Koutschan recurrence conjecture}, in \href{https://github.com/1337isnot1337/solved-conjectures/tree/main/results/kauers-koutschan-recurrence}{github.com/1337isnot1337/solved-conjectures}, November 2026.
+\bibitem{KK} M. Kauers and C. Koutschan, \emph{Guessing with little data}, \href{https://arxiv.org/abs/2202.07966}{arXiv:2202.07966}, 2022, Conjecture 10; the recurrence is printed in \href{https://oeis.org/A189281}{oeis.org/A189281}.
+\bibitem{SZ} G. Spahn and D. Zeilberger, \emph{Counting permutations where the difference between entries located $r$ places apart can never be $s$}, \href{https://arxiv.org/abs/2211.02550}{arXiv:2211.02550}, 2022, Challenge 1.
+\end{thebibliography}
+\end{document}

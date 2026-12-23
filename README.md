@@ -1,6 +1,6 @@
 # graph-conjectures
 
-Proofs and counterexamples for a few graph theory conjectures, found by an AI that was told to burn tokens, and checked by
+Proofs and counterexamples for a few conjectures (graph theory and one permutation counting problem), found by an AI that was told to burn tokens, and checked by
 [Lean 4](https://lean-lang.org).
 
 The human contribution to the mathematics consisted of messages like "ㄱㄱ" (Korean for "go go") and
@@ -20,6 +20,7 @@ the results marked with ✅ is the Lean kernel, not a person.
 | **Row 40** of the same table: `LE ≥ 2(n − α)` for the Laplacian energy `LE` and the independence number `α` of a connected graph with `n` vertices | listed there as a conjecture that resisted | **false**: there is a counterexample with `3a` vertices for every `a ≥ 6`, so the smallest one here has 18 vertices; a graph on 63 vertices shows that even `LE ≥ 1.7(n − α)` is false | ✅ `LaplacianEnergy.row40_false`, `LaplacianEnergy.seventeen_tenths_false` |
 | `R ≥ diam/2 + √Δ − 1` for connected graphs with maximum degree `Δ` (equality for stars and paths); **row 22** of the table, `diam ≤ 2R − log λ₁`, follows | a proof of row 22 **had already been posted by others** (see below); the inequality with `√Δ` was not found in the sources that were checked | **proved** | ✅ `RandicRadius.randic_ge_dist`, `RandicRadius.row22` |
 | **Conjectures 7.1 and 7.2** of Tamura, Palacios and Petojević, [arXiv:2612.03860](https://arxiv.org/abs/2612.03860): among all trees with `n` vertices the path maximises the hitting time asymmetry index | **already proved by others** (see below) | another proof | ✅ `TreePath.conjecture_7_1_iff`, `TreePath.conjecture_7_2` |
+| **Challenge 1** of Spahn and Zeilberger, [arXiv:2211.02550](https://arxiv.org/abs/2211.02550) (no graphs this time): the number of permutations with `π(i+2) ≠ π(i)+2` for all `i` ([OEIS A189281](https://oeis.org/A189281)) satisfies the recurrence of order 8 and degree 11 that Kauers and Koutschan had guessed | **already proved by C. Davis** in November 2026, with a Lean proof (see below) | another proof, by a different route to the same closed formula | ✅ `Perm22.recurrence`, `Perm22.count_even`, `Perm22.count_odd` |
 | **Rows 1 and 24** of Cazenave's table | proofs **had already been posted by others** (see below) | another proof in `notes/second_eigenvalue.pdf` | no |
 
 "Status before" is what searches on 22 and 23 December 2026 showed. For rows 2, 3, 11, 36 and 40 no earlier solution turned up, and for Bounds 44 and 46 no
@@ -35,7 +36,7 @@ lake build
 
 (Lean 4.37.1 and Mathlib 4.37.1 are fetched by [elan](https://github.com/leanprover/elan) and Lake.) At the end of each main file
 `#print axioms` shows the axioms that were used: only the standard ones, `propext`, `Classical.choice` and `Quot.sound`. There is
-no `sorry` and no `native_decide`; the finite computations in the proofs of Bounds 44 and 46 and of rows 2, 3 and 40 run in the kernel (`decide +kernel`).
+no `sorry` and no `native_decide`; the finite computations in the proofs of Bounds 44 and 46, of rows 2, 3 and 40 and of the first values of A189281 run in the kernel (`decide +kernel`).
 The compiled proofs were also accepted by `leanchecker` and by the independent checker [nanoda](https://github.com/ammkrn/nanoda_lib).
 
 Lean only guarantees that the *stated* theorems are true. Whether they say what the papers say has to be checked by reading
@@ -53,6 +54,8 @@ the statements:
 * `GraphConjectures/LaplacianEnergy/Energy.lean`, `Row40.lean` and `LinesGraph.lean`: `avgDeg`, `lapEnergy`, `graph`, `row40_false`, `conjecture_false`, `seventeen_tenths_false`. For
   every natural number `b` and `a = b + 6` the graph `graph b` is connected, has `3a` vertices and independence number `a` (Mathlib's `SimpleGraph.indepNum`), and
   `lapEnergy (graph b) < 2(n − α)`.
+* `GraphConjectures/Perm22/Count.lean` and `Theorem.lean`: `count`, `recurrence`. For every natural number `n`, `count n` is the number of permutations `π` of `Fin n` such that
+  `π j ≠ π i + 2` whenever `j = i + 2`, and the recurrence is written out with all its integer coefficients.
 * `GraphConjectures/TreePath/Main.lean` and `Unique.lean`: `Tr`, `spread`, `IsHittingTime`, `conjecture_7_2`, `conjecture_7_1_iff`. Hitting times are
   defined by their linear equations `H v v = 0`, `H u v = 1 + average of H w v over the neighbours w of u`.
 
@@ -69,6 +72,7 @@ Human-readable versions of the proofs:
   programming and are written out in `GraphConjectures/LambdaTwo/Cell*.lean`,
 * `notes/laplacian_energy.pdf` (3 pages), row 40: the counterexamples with a proof that can be checked by hand in a few minutes, and the inequality `LE ≥ n − α`, which remains true
   (it follows from a theorem of H. Kumar and S. Pragada, [arXiv:2607.19817](https://arxiv.org/abs/2607.19817); this part is not in Lean),
+* `notes/permutation_recurrence.pdf` (3 pages), the recurrence for A189281, the proof that was formalised,
 * `notes/second_eigenvalue.pdf`: rows 1 and 24, *not* verified in Lean.
 
 ## Earlier work by others
@@ -81,6 +85,9 @@ Human-readable versions of the proofs:
   [arXiv:2611.03879](https://arxiv.org/abs/2611.03879)); a Lean proof was announced by [Nullius Labs](https://nulliuslabs.com/results/randic-lambda2-plus-one/). It rests on
   Y. Liu, Q. Tang, S. Zhang, *The positive and negative square-energy conjecture*, [arXiv:2607.18031](https://arxiv.org/abs/2607.18031), who have their own Lean proof of their main theorem.
   `LambdaTwo/SquareEnergy.lean` formalises the proof of their Theorem 2.1 again, so that nothing has to be assumed here.
+* Recurrence for A189281: C. Davis, [solved-conjectures](https://github.com/1337isnot1337/solved-conjectures/tree/main/results/kauers-koutschan-recurrence), proof of 21 November 2026 and Lean proof
+  of 26 November 2026, also for the equivalent recurrence of order 13. He came first, with the same closed formula. His proof was found only after the one here was finished and was not used. Spahn and
+  Zeilberger promised a donation to the OEIS for the first proof; nothing here is a claim to it.
 * Tree path conjectures: *Paths maximize all extreme transmission-sum differences in trees*, Zenodo 25027836;
   R. Zhang, *Extreme transmission differences and hitting-time asymmetry in trees*, [doi:10.5281/zenodo.25422083](https://doi.org/10.5281/zenodo.25422083); a Lean proof of
   Conjecture 7.2 in [the-omega-institute/trureturing](https://github.com/the-omega-institute/trureturing). They came first.
@@ -103,6 +110,8 @@ Human-readable versions of the proofs:
   알려진 정리까지 전부 Lean으로 옮겼기 때문에 가정으로 남겨 둔 것은 없습니다.
 * **40번 추측** (Cazenave 표 1): 틀렸음, Lean 검증 완료. 가장 작은 반례는 꼭짓점 18개짜리이고(찾아본 범위에서), 6 이상인 모든 `a`에 대해 꼭짓점 `3a`개짜리 반례가 있습니다. 손으로 확인할 수 있는 짧은 증명은 `notes/laplacian_energy.pdf`에 있습니다.
 * **트리 경로 추측** (Tamura–Palacios–Petojević): 다른 사람들이 먼저 증명했습니다. 여기 있는 건 다른 방식의 증명이고 Lean 검증 완료입니다.
+* **스판·자일버거 챌린지 1번** (`π(i+2) ≠ π(i)+2`인 순열 세기, OEIS A189281): 증명, Lean 검증 완료. 단, C. Davis가 2026-11-21에 먼저 증명했고 11-26에 Lean 증명도 냈습니다. 여기 있는 건 그걸 모르는 상태에서
+  다른 방법으로 찾은 증명이고(최종 공식은 같음), 첫 증명에 걸린 OEIS 기부금은 이쪽 몫이 아닙니다.
 * **1번, 22번, 24번** (Cazenave 표 1): 역시 다른 사람들이 먼저 증명을 올렸습니다. 다만 그 Zenodo 기록들은 2026-12-18에 Zenodo가 삭제해서(사유: 스팸) 지금은 내용을 확인할 수 없습니다.
 
 ## Licence

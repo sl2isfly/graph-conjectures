@@ -7,3 +7,4 @@ import GraphConjectures.TreePath.Unique
 import GraphConjectures.LambdaTwo.Main
 import GraphConjectures.LaplacianEnergy.Row40
 import GraphConjectures.LaplacianEnergy.LinesGraph
+import GraphConjectures.Perm22.Theorem
